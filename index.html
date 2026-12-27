@@ -81,7 +81,10 @@ svg text{font-family:var(--display);font-weight:700;fill:var(--ink)}
 .how a{color:inherit;font-weight:600;text-underline-offset:3px}
 .how p{margin:16px 0 0;max-width:56ch;font-size:15px}
 .err{margin:16px 0 0;font-weight:600}
-@media(max-width:860px){#setup .acts{gap:12px}.alt{flex:1 1 100%}}
+@media(max-width:860px){#setup .acts{gap:12px}.alt{flex:1 1 100%;width:100%}}
+#mine{padding-block:12px}#mine span,#mine small{display:block}#mine small{margin-top:2px;font-size:15px;font-weight:400}
+#renew{margin-top:20px;min-height:52px}
+.stage{position:relative}#back{position:absolute;top:12px;left:12px;margin:0;padding:0 16px 0 8px;background:var(--black);color:var(--sand)}
 .open:hover{text-decoration-thickness:4px}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px;padding:16px 0 12px;border-top:3px solid var(--ink)}
 fieldset{grid-column:1/-1;border:0;margin:0;padding:0}
@@ -113,6 +116,7 @@ select option{background:var(--wall);color:var(--wall-ink)}
 <main>
 <section class="stage e0" id="stage" data-view="home" aria-label="Film seçici">
   <div class="art" id="art" aria-hidden="true"></div>
+  <button class="back" id="back" type="button" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>Geri</button>
   <div class="panel">
     <div class="res"><button class="back" id="home" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ana ekran</button></div>
     <div class="film" id="film" aria-live="polite">
@@ -123,12 +127,12 @@ select option{background:var(--wall);color:var(--wall-ink)}
       <p id="genres"></p>
     </div>
     <div id="setup">
-      <div class="acts"><button class="go" id="add" type="button">Watchlist’imi yükle</button><button class="alt" id="demo" type="button">umutismoothie listesini aç</button><button class="link" id="back" type="button" hidden>Vazgeç</button></div>
+      <div class="acts"><button class="go" id="mine" type="button" hidden><span>Kendi listemi aç</span><small id="mineinfo"></small></button><button class="go" id="add" type="button">Watchlist’imi yükle</button><button class="alt" id="demo" type="button">umutismoothie listesini aç</button></div>
       <input type="file" id="file" accept=".zip,.csv,application/zip,text/csv" hidden>
       <p class="err" id="err" role="alert" hidden></p>
-      <div class="how"><h2>Dosyayı nereden alacaksın?</h2>
+      <div class="how"><h2 id="howhead">Dosyayı nereden alacaksın?</h2>
         <ol><li>Tarayıcıda <a href="https://letterboxd.com/settings/">Letterboxd ayarlarını</a> aç ve kendi hesabınla gir.</li><li><b>Data</b> bölümünde <b>Export your data</b>’ya bas. Bir zip dosyası iner.</li><li>Zip’i açmadan buraya yükle.</li></ol>
-        <p>Bu uygulama Letterboxd şifreni istemez. Dosyan yalnızca bu cihazda okunur ve içinden sadece watchlist alınır. Süre, yönetmen ve tür bilgisi için film adları Wikidata’ya sorulur.</p></div>
+        <p>Bu uygulama Letterboxd şifreni istemez. Dosyan yalnızca bu cihazda okunur ve içinden sadece watchlist alınır. Süre, yönetmen ve tür bilgisi için film adları Wikidata’ya sorulur.</p><button class="alt" id="renew" type="button" hidden>Yeni dosya yükle</button></div>
     </div>
     <div id="controls" hidden>
       <div class="acts"><button class="go" id="go" type="button" disabled>Rastgele film seç</button><a class="open res" id="open">Letterboxd’da aç</a></div>
@@ -328,20 +332,29 @@ $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile'),f=b&&f
 setInterval(details,30000);
 
 /* ---------- whose list: your own export, kept on this device, or umutismoothie's, kept in step by a scheduled task ---------- */
-const LIST='film-secici-liste',OWNER='umutismoothie';
-let list=(()=>{try{return JSON.parse(localStorage.getItem(LIST))}catch{return null}})(),looking=false;
-const keep=()=>{try{localStorage.setItem(LIST,JSON.stringify(list));return true}catch{return false}};
+const LIST='film-secici-liste',OWN='film-secici-kendi',OWNER='umutismoothie';
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let list=get(LIST),own=get(OWN),looking=false;
+// Until 28 December the uploaded list itself sat in LIST and was lost on a switch: move it over.
+if(list?.src==='own'&&list.films){own=list;put(OWN,own)}
+if(list?.src==='own')list=own?.films?own:null;
+const keep=()=>put(LIST,{src:list.src}),keepOwn=()=>put(OWN,own);
 const when=d=>new Date(d).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 function status(t){
-  const own=list?.src==='own';$('who').textContent=t?'':(own?'Senin listen':OWNER)+', ';
-  $('sync').textContent=t||(own?`${when(list.at)} yüklemesi`:`${Date.now()-new Date(meta.at)>2.5*864e5?'güncel olmayabilir, ':''}son eşitleme ${when(meta.at)}`)}
+  const me=list?.src==='own';$('who').textContent=t?'':(me?'Senin listen':OWNER)+', ';
+  $('sync').textContent=t||(me?`${when(list.at)} yüklemesi`:`${Date.now()-new Date(meta.at)>2.5*864e5?'güncel olmayabilir, ':''}son eşitleme ${when(meta.at)}`)}
 function read(doc){
   return Object.entries(doc.films||{}).filter(([id,f])=>/^[a-z0-9-]+$/.test(id)&&f&&f.t).map(([id,f])=>({id,t:String(f.t),y:+f.y||0,r:+f.r||0,n:+f.n||0,u:/^https:\/\/(boxd\.it|letterboxd\.com)\//.test(f.u)?f.u:'',d:[].concat(f.d||[]).map(String),g:[].concat(f.g||[]).filter(g=>GENRES[g])}))}
 function load(doc){
   meta=doc;films=read(doc);setup(false);status();
   filters();controls();wall()}
 function setup(on){
-  $('setup').hidden=!on;$('intro').hidden=!on;$('controls').hidden=on;$('wall').hidden=on;$('stage').classList.toggle('setup',on);$('back').hidden=!list;$('err').hidden=true;
+  $('setup').hidden=!on;$('intro').hidden=!on;$('controls').hidden=on;$('wall').hidden=on;$('stage').classList.toggle('setup',on);$('back').hidden=!on||!list;$('err').hidden=true;
+  const has=!!own?.films;$('mine').hidden=$('renew').hidden=!has;$('add').hidden=has;
+  $('intro').textContent=has?'Hangi listeden seçelim?':'Letterboxd watchlist’ini yükle, filmi uygulama seçsin.';
+  $('howhead').textContent=has?'Listeni güncellemek istersen':'Dosyayı nereden alacaksın?';
+  if(has)$('mineinfo').textContent=`${Object.keys(own.films).length} film, ${when(own.at)} yüklemesi`;
+
   if(on)scrollTo(0,0)}
 function fresh(){seen=new Set();st.len=st.genre=st.era='all';$('len-all').checked=true;from=0;goHome();save()}
 const oops=t=>{$('err').textContent=t;$('err').hidden=false};
@@ -380,9 +393,9 @@ async function take(file){
     body.forEach((x,i)=>{const b=slug(x[N])||'film';let id=b;for(let k=2;out[id];k++)id=b+'-'+k;out[id]={t:x[N],y:+x[Y]||0,r:0,d:[],g:[],n:i+1,u:x[U]||''}});
     if(!body.length)return oops('Bu dosyadaki watchlist boş. Letterboxd’da watchlist’ine film ekleyip yeniden dışa aktar.');
     // Films already looked up keep their details when the list is loaded again.
-    if(list?.src==='own')for(const f of Object.values(out)){const o=Object.values(list.films).find(o=>o.k&&o.t===f.t&&o.y===f.y);if(o)Object.assign(f,{r:o.r,d:o.d,g:o.g,k:1})}
-    list={src:'own',at:Date.now(),films:out};fresh();load(list);
-    if(!keep())status(`Bu cihaz listeyi saklayamadı, sayfa kapanınca yeniden yüklemen gerekir.`);
+    if(own?.films)for(const f of Object.values(out)){const o=Object.values(own.films).find(o=>o.k&&o.t===f.t&&o.y===f.y);if(o)Object.assign(f,{r:o.r,d:o.d,g:o.g,k:1})}
+    list=own={src:'own',at:Date.now(),films:out};fresh();load(list);
+    if(!keep()||!keepOwn())status(`Bu cihaz listeyi saklayamadı, sayfa kapanınca yeniden yüklemen gerekir.`);
     lookup();
   }catch(e){oops(e.message==='missing'?'Bu zip’in içinde watchlist.csv yok. Letterboxd’dan inen dosyayı seç.':e.message==='format'?'Bu dosya bir watchlist değil. Letterboxd’dan inen zip’i ya da içindeki watchlist.csv’yi seç.':'Dosya okunamadı. Zip’i açıp içindeki watchlist.csv’yi yüklemeyi dene.')}}
 
@@ -405,7 +418,7 @@ async function lookup(){
       for(const f of part){const s=slug(f.t),near=o=>o&&(!o.y.length||!f.y||o.y.some(y=>Math.abs(y-f.y)<2)),o=[by[s+'-'+f.y],by[s]].find(near);
         if(o){f.r=Math.round(o.r.filter(m=>m>=20&&m<=1000).sort((a,b)=>a-b)[0]||0);f.d=[...new Set(o.d.filter(x=>x&&!/^Q\d+$/.test(x)))].slice(0,3);f.g=[...new Set(o.g.flatMap(x=>KIND.filter(k=>k[0].test(x.toLowerCase())).map(k=>k[1])))]}
         f.k=1}
-      if(list===mine)keep()}catch{bad=true;break}
+      keepOwn()}catch{bad=true;break}
     await pause(400)}
   looking=false;
   if(list!==mine)return lookup();
@@ -418,10 +431,11 @@ async function openOwner(){
   catch{setup(true);oops('Liste açılamadı. İnternet bağlantını kontrol edip tekrar dene.')}
   $('demo').disabled=false}
 
-$('add').addEventListener('click',()=>$('file').click());
+for(const i of['add','renew'])$(i).addEventListener('click',()=>$('file').click());
+$('mine').addEventListener('click',()=>{if(list===own){setup(false);status();return}list=own;keep();fresh();load(list);lookup()});
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];$('err').hidden=true;await take(f);e.target.value=''});
 $('demo').addEventListener('click',openOwner);
-$('change').addEventListener('click',()=>{if(!busy){setup(true);$('add').focus()}});
+$('change').addEventListener('click',()=>{if(!busy){setup(true);$(own?.films?'mine':'add').focus({preventScroll:true})}});
 $('back').addEventListener('click',()=>{setup(false);status()});
 const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
 $('hint').hidden=app||!/iPhone|iPad/.test(navigator.userAgent);
