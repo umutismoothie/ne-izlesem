@@ -51,8 +51,18 @@ svg text{font-family:var(--display);font-weight:700;fill:var(--ink)}
 .sheet.build .p{animation:fly .55s cubic-bezier(.15,.85,.25,1) backwards;animation-delay:calc(var(--i)*45ms)}
 @keyframes fly{from{transform:translate(var(--x),var(--y))}}
 .panel{display:grid;grid-template-rows:auto 1fr auto;gap:32px;padding:clamp(20px,3.2vw,48px);max-width:760px;width:100%}
-.source{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;margin:0;font-size:15px}
-.source a{color:inherit;text-underline-offset:3px;font-weight:600}
+.row,.source{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;margin:16px 0 0;font-size:15px}
+.source{margin-top:4px}
+.link{padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px;line-height:44px;cursor:pointer}
+.link:hover{text-decoration-thickness:2px}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-left:-8px;padding:0 12px 0 0;border:0;background:none;font-size:17px;font-weight:600;cursor:pointer}
+.back:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+[hidden],[data-view=home] .res,[data-view=film] .hm,[data-view=film]~.wall{display:none!important}
+[data-view=home] .panel{grid-template-rows:1fr auto}
+[data-view=home] .art{aspect-ratio:auto;height:100%}
+[data-view=home] .film{align-self:end}
+.stage[data-view=home] h1{font-size:clamp(56px,7.4vw,116px);line-height:1.02}
+[data-view=home] .film p:empty{display:none}
 .film{align-self:center}
 .film h1{font-size:clamp(44px,5.4vw,88px);line-height:1.04;letter-spacing:-.01em}
 .film h1.long{font-size:clamp(36px,4vw,64px)}.film h1.xlong{font-size:clamp(28px,3.1vw,46px);line-height:1.12}
@@ -63,19 +73,17 @@ svg text{font-family:var(--display);font-weight:700;fill:var(--ink)}
 .go:hover{transform:translateY(-2px)}.go:active{transform:translateY(2px)}.go:focus-visible{outline-color:var(--ink)}
 .go:disabled{background:var(--g);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);cursor:not-allowed;transform:none}
 .open{color:inherit;font-weight:600;font-size:17px;line-height:44px;text-underline-offset:4px;text-decoration-thickness:2px}
-.open[hidden]{display:block;visibility:hidden}.alt{min-height:64px;padding:0 28px;border:2px solid var(--ink);background:none;color:var(--ink);font-size:17px;white-space:nowrap;font-weight:600;cursor:pointer}
+.alt{min-height:64px;padding:0 28px;border:2px solid var(--ink);background:none;color:var(--ink);font-size:17px;white-space:nowrap;font-weight:600;cursor:pointer}
 .alt:hover{background:var(--ink);color:var(--g)}
-.link{padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px;line-height:32px;cursor:pointer}
-.link:hover{text-decoration-thickness:2px}
 .how{margin-top:28px;padding-top:20px;border-top:3px solid var(--ink)}
 .how h2{font-size:26px;line-height:1.15}
 .how ol{margin:12px 0 0;padding-left:24px;max-width:52ch}.how li{margin-bottom:8px;padding-left:4px}.how li::marker{font-weight:600}
 .how a{color:inherit;font-weight:600;text-underline-offset:3px}
 .how p{margin:16px 0 0;max-width:56ch;font-size:15px}
 .err{margin:16px 0 0;font-weight:600}
-[hidden]{display:none!important}.open[hidden]{display:block!important}
+@media(max-width:860px){#setup .acts{gap:12px}.alt{flex:1 1 100%}}
 .open:hover{text-decoration-thickness:4px}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px;padding-top:20px;border-top:3px solid var(--ink)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px;padding:16px 0 12px;border-top:3px solid var(--ink)}
 fieldset{grid-column:1/-1;border:0;margin:0;padding:0}
 legend,.f span{display:block;padding:0;margin-bottom:8px;font-size:15px;font-weight:600}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink)}
@@ -89,21 +97,29 @@ select{width:100%;height:44px;padding:0 36px 0 12px;border:2px solid currentColo
 select option{background:var(--wall);color:var(--wall-ink)}
 @media(max-width:860px){
 .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100svh}
-.art{width:auto;height:clamp(300px,50svh,560px);justify-self:center}
-.has-film h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.has-film .by{margin-top:0}
-.panel{gap:20px;max-width:none}.film .by{margin-top:12px;font-size:19px}.film p{margin-top:8px;font-size:16px}.film{min-height:116px;align-self:start}.panel{padding-top:16px}
-.go{flex:1 1 220px;min-height:56px}form{margin-top:20px;gap:12px}}
+.stage[data-view=home]{grid-template-rows:minmax(34svh,1fr) auto}
+.art{width:auto;height:clamp(300px,52svh,600px);justify-self:center}
+[data-view=home] .art{width:100%}
+.panel{gap:16px;max-width:none}
+.stage[data-view=home] h1{font-size:clamp(52px,17vw,96px)}
+[data-view=film] .panel{position:static;padding-top:16px}[data-view=film]{padding-top:52px;position:relative}
+[data-view=film] .panel>.res{position:absolute;top:4px;left:20px}
+[data-view=film] h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-view=film] .panel{grid-template-rows:1fr auto}
+.film .by{margin-top:0;font-size:20px}.film p{margin-top:8px;font-size:16px}[data-view=film] .film{min-height:116px;align-self:start}
+.acts{gap:4px 28px}.go{flex:1 1 100%;min-height:64px;font-size:21px}.open{flex:1 1 100%;text-align:center}form{gap:12px}}
 @media(max-width:420px){.seg label{font-size:14px}}
 </style>
 <main>
-<section class="stage e0" id="stage" aria-label="Film seçici">
+<section class="stage e0" id="stage" data-view="home" aria-label="Film seçici">
   <div class="art" id="art" aria-hidden="true"></div>
   <div class="panel">
-    <p class="source"><span id="who"></span><span id="sync"></span><button class="link" id="change" type="button" hidden>Listeyi değiştir</button></p>
+    <div class="res"><button class="back" id="home" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ana ekran</button></div>
     <div class="film" id="film" aria-live="polite">
       <h1 id="title">Bu gece ne izlesem?</h1>
       <p class="by" id="by"></p>
-      <p id="time">Letterboxd watchlist’ini yükle, filmi uygulama seçsin.</p>
+      <p id="intro">Letterboxd watchlist’ini yükle, filmi uygulama seçsin.</p>
+      <p id="time"></p>
       <p id="genres"></p>
     </div>
     <div id="setup">
@@ -115,12 +131,16 @@ select option{background:var(--wall);color:var(--wall-ink)}
         <p>Bu uygulama Letterboxd şifreni istemez. Dosyan yalnızca bu cihazda okunur ve içinden sadece watchlist alınır. Süre, yönetmen ve tür bilgisi için film adları Wikidata’ya sorulur.</p></div>
     </div>
     <div id="controls" hidden>
-      <div class="acts"><button class="go" id="go" type="button" disabled>Film seç</button><a class="open" id="open" hidden>Letterboxd’da aç</a></div>
-      <form id="filters">
-        <fieldset><legend>Süre</legend><div class="seg" id="len"></div></fieldset>
-        <label class="f"><span>Tür</span><select id="genre"></select></label>
-        <label class="f"><span>Dönem</span><select id="era"></select></label>
-      </form>
+      <div class="acts"><button class="go" id="go" type="button" disabled>Rastgele film seç</button><a class="open res" id="open">Letterboxd’da aç</a></div>
+      <div class="hm">
+        <div class="row"><button class="link" id="count" type="button">&nbsp;</button><button class="link" id="toggle" type="button" aria-expanded="false" aria-controls="filters">Filtrele</button></div>
+        <form id="filters" hidden>
+          <fieldset><legend>Süre</legend><div class="seg" id="len"></div></fieldset>
+          <label class="f"><span>Tür</span><select id="genre"></select></label>
+          <label class="f"><span>Dönem</span><select id="era"></select></label>
+        </form>
+        <p class="source"><span><span id="who"></span><span id="sync"></span></span><button class="link" id="change" type="button">Listeyi değiştir</button></p>
+      </div>
     </div>
   </div>
 </section>
@@ -143,7 +163,7 @@ select option{background:var(--wall);color:var(--wall-ink)}
 </style>
 <section class="wall" id="wall" hidden>
   <header>
-    <div><h2 id="wallhead">Bütün watchlist</h2><p>Afişler filmin kendi verisinden çiziliyor: biçimi türü, rengi dönemi, eğimi süresi belirliyor. Birine dokunursan yukarıda açılır.</p></div>
+    <div><h2 id="wallhead">Bütün watchlist</h2><p>Afişler filmin kendi verisinden çiziliyor: biçimi türü, rengi dönemi, eğimi süresi belirliyor. Birine dokununca film açılır.</p></div>
     <label class="f"><span>Sırala</span><select id="sort"><option value="new">Son eklenen önce</option><option value="old">İlk eklenen önce</option><option value="short">Kısadan uzuna</option><option value="year">Eskiden yeniye</option></select></label>
   </header>
   <ul class="tiles" id="tiles"></ul>
@@ -227,7 +247,7 @@ function details(){
   const end=new Date(Date.now()+f.r*6e4).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
   $('time').textContent=f.r?`${dur(f.r)} sürüyor. Şimdi başlarsan ${end} gibi biter.`:'';
   $('genres').textContent=f.g.map(g=>GENRES[g]).filter(Boolean).join(', ');
-  $('open').hidden=false;$('open').href=f.u||'https://letterboxd.com/film/'+f.id+'/';
+  $('open').href=f.u||'https://letterboxd.com/film/'+f.id+'/';
   document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-current',t.dataset.id===f.id));
 }
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -235,18 +255,33 @@ function sheet(html,from,build){
   const d=document.createElement('div');d.className='sheet from-'+from+(build?' build':'');d.innerHTML=html;$('art').append(d);
   d.offsetWidth;d.classList.add('in');return d}
 const tidy=d=>[...$('art').children].forEach(c=>c!==d&&c.remove());
-function ground(f){$('stage').className='stage has-film '+eraOf(f.y)}
+function ground(f){$('stage').className='stage '+eraOf(f.y)}
+
+/* ---------- two screens: home, and the film that was drawn ---------- */
+let run=0,from=0;
+const view=v=>{$('stage').dataset.view=v};
+function enter(){
+  if($('stage').dataset.view==='film')return;
+  from=scrollY;view('film');scrollTo(0,0);
+  // The film screen gets its own history step, so the phone's back swipe leads home too.
+  try{history.pushState({film:1},'','#film')}catch{}}
+function goHome(){
+  run++;busy=false;now=null;view('home');$('stage').className='stage e0';
+  $('title').textContent='Bu gece ne izlesem?';$('title').lang='tr';$('title').className='';['by','time','genres'].forEach(i=>$(i).textContent='');$('film').removeAttribute('aria-busy');
+  opening();controls();document.querySelectorAll('.tile[aria-current=true]').forEach(t=>t.setAttribute('aria-current',false));scrollTo(0,from)}
+$('home').addEventListener('click',()=>{if(history.state?.film)history.back();else goHome();$('go').focus({preventScroll:true})});
+addEventListener('popstate',()=>{if($('stage').dataset.view==='film')goHome()});
 
 async function show(f,shuffle){
-  if(busy)return;busy=true;
+  if(busy)return;busy=true;const me=++run;enter();
   // Four sheets at most three a second: quick enough to feel like a draw, slow enough not to flash.
   if(shuffle&&!still.matches){
-    $('film').setAttribute('aria-busy','true');['by','time','genres'].forEach(i=>$(i).textContent='\u00a0');$('open').hidden=true;
+    $('film').setAttribute('aria-busy','true');['by','time','genres'].forEach(i=>$(i).textContent='\u00a0');
     const p=pool().filter(x=>x.id!==f.id),dirs=['l','t','r'];
-    for(let i=0;i<Math.min(3,p.length);i++){const x=p.splice(Math.random()*p.length|0,1)[0];words(x);const d=sheet(poster(x),dirs[i]);await pause(340);tidy(d)}
+    for(let i=0;i<Math.min(3,p.length);i++){const x=p.splice(Math.random()*p.length|0,1)[0];words(x);const d=sheet(poster(x),dirs[i]);await pause(340);if(me!==run)return;tidy(d)}
   }
-  now=f;words(f);ground(f);const d=sheet(poster(f),'b',!still.matches);details();$('film').removeAttribute('aria-busy');
-  await pause(still.matches?0:300);tidy(d);busy=false;save();controls();
+  now=f;words(f);ground(f);const d=sheet(poster(f),'b',!still.matches);details();$('film').removeAttribute('aria-busy');save();controls();
+  await pause(still.matches?0:300);if(me!==run)return;tidy(d);busy=false;
 }
 function pick(){
   if(busy)return;
@@ -258,8 +293,10 @@ function pick(){
 /* ---------- controls and wall ---------- */
 function options(el,list,val){el.replaceChildren(...list.map(([v,t])=>new Option(t,v,false,v===val)));el.value=val}
 function controls(){
-  const n=pool().length;$('go').disabled=!n;
-  $('go').textContent=!films.length?'Film seç':n?`${n} film arasından seç`:'Uyan film yok';
+  const n=pool().length;$('go').disabled=!n;const on=[LEN.find(l=>l[0]===st.len),GENRES[st.genre]].map(x=>Array.isArray(x)?x[0]!=='all'&&x[1]:x).concat(st.era!=='all'&&$('era').selectedOptions[0]?.text.replace(/ \(.*/,'')).filter(Boolean);
+  $('count').textContent=films.length?[n+' film',...on].join(', '):'\u00a0';$('toggle').textContent=$('filters').hidden?'Filtrele':'Filtreyi kapat';
+
+  $('go').textContent=films.length&&!n?'Uyan film yok':$('stage').dataset.view==='film'?'Başka film seç':'Rastgele film seç';
 }
 function filters(){
   const count=(k,test)=>films.filter(f=>(k==='genre'||okGenre(f))&&(k==='era'||okEra(f))&&okLen(f)&&test(f)).length;
@@ -285,7 +322,9 @@ $('filters').addEventListener('change',e=>{const t=e.target;st[t.name==='len'?'l
 $('sort').addEventListener('change',e=>{st.sort=e.target.value;wall();save()});
 $('clear').addEventListener('click',()=>{st.len=st.genre=st.era='all';$('len-all').checked=true;changed()});
 $('go').addEventListener('click',pick);
-$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile'),f=b&&films.find(x=>x.id===b.dataset.id);if(!f||busy)return;scrollTo({top:0,behavior:still.matches?'auto':'smooth'});show(f,false)});
+$('toggle').addEventListener('click',()=>{const h=$('filters');h.hidden=!h.hidden;$('toggle').setAttribute('aria-expanded',!h.hidden);controls()});
+$('count').addEventListener('click',()=>document.querySelector('.wall').scrollIntoView({behavior:still.matches?'auto':'smooth'}));
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile'),f=b&&films.find(x=>x.id===b.dataset.id);if(!f||busy)return;show(f,false)});
 setInterval(details,30000);
 
 /* ---------- whose list: your own export, kept on this device, or umutismoothie's, kept in step by a scheduled task ---------- */
@@ -294,18 +333,17 @@ let list=(()=>{try{return JSON.parse(localStorage.getItem(LIST))}catch{return nu
 const keep=()=>{try{localStorage.setItem(LIST,JSON.stringify(list));return true}catch{return false}};
 const when=d=>new Date(d).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 function status(t){
-  const own=list?.src==='own';$('who').textContent=own?'Senin watchlist’in':OWNER+' watchlist’i';
-  $('sync').textContent=t||(own?`${films.length} film, son yükleme ${when(list.at)}`:`${films.length} film, ${Date.now()-new Date(meta.at)>2.5*864e5?'güncel olmayabilir, ':''}son eşitleme ${when(meta.at)}`)}
+  const own=list?.src==='own';$('who').textContent=t?'':(own?'Senin listen':OWNER)+', ';
+  $('sync').textContent=t||(own?`${when(list.at)} yüklemesi`:`${Date.now()-new Date(meta.at)>2.5*864e5?'güncel olmayabilir, ':''}son eşitleme ${when(meta.at)}`)}
 function read(doc){
   return Object.entries(doc.films||{}).filter(([id,f])=>/^[a-z0-9-]+$/.test(id)&&f&&f.t).map(([id,f])=>({id,t:String(f.t),y:+f.y||0,r:+f.r||0,n:+f.n||0,u:/^https:\/\/(boxd\.it|letterboxd\.com)\//.test(f.u)?f.u:'',d:[].concat(f.d||[]).map(String),g:[].concat(f.g||[]).filter(g=>GENRES[g])}))}
 function load(doc){
   meta=doc;films=read(doc);setup(false);status();
-  if(!now&&saved.now&&Date.now()-saved.at<432e5){const f=films.find(x=>x.id===saved.now);if(f){now=f;words(f);ground(f);tidy(sheet(poster(f),'l'));details()}}
   filters();controls();wall()}
 function setup(on){
-  $('setup').hidden=!on;$('controls').hidden=on;$('wall').hidden=on;$('change').hidden=on;$('back').hidden=!list;$('err').hidden=true;
-  if(on){$('who').textContent='';$('sync').textContent=''}}
-function fresh(){now=null;seen=new Set();saved.now=null;st.len=st.genre=st.era='all';$('len-all').checked=true;$('stage').className='stage e0';words({t:'Bu gece ne izlesem?'});$('title').lang='tr';['by','genres'].forEach(i=>$(i).textContent='');$('time').textContent='Watchlist’inden rastgele bir film çek.';$('open').hidden=true;opening();save()}
+  $('setup').hidden=!on;$('intro').hidden=!on;$('controls').hidden=on;$('wall').hidden=on;$('stage').classList.toggle('setup',on);$('back').hidden=!list;$('err').hidden=true;
+  if(on)scrollTo(0,0)}
+function fresh(){seen=new Set();st.len=st.genre=st.era='all';$('len-all').checked=true;from=0;goHome();save()}
 const oops=t=>{$('err').textContent=t;$('err').hidden=false};
 
 /* ---------- reading the Letterboxd export ---------- */
@@ -344,7 +382,7 @@ async function take(file){
     // Films already looked up keep their details when the list is loaded again.
     if(list?.src==='own')for(const f of Object.values(out)){const o=Object.values(list.films).find(o=>o.k&&o.t===f.t&&o.y===f.y);if(o)Object.assign(f,{r:o.r,d:o.d,g:o.g,k:1})}
     list={src:'own',at:Date.now(),films:out};fresh();load(list);
-    if(!keep())status(`${films.length} film. Bu cihaz listeyi saklayamadı, sayfa kapanınca yeniden yüklemen gerekir.`);
+    if(!keep())status(`Bu cihaz listeyi saklayamadı, sayfa kapanınca yeniden yüklemen gerekir.`);
     lookup();
   }catch(e){oops(e.message==='missing'?'Bu zip’in içinde watchlist.csv yok. Letterboxd’dan inen dosyayı seç.':e.message==='format'?'Bu dosya bir watchlist değil. Letterboxd’dan inen zip’i ya da içindeki watchlist.csv’yi seç.':'Dosya okunamadı. Zip’i açıp içindeki watchlist.csv’yi yüklemeyi dene.')}}
 
@@ -360,7 +398,7 @@ async function lookup(){
   if(looking||list?.src!=='own')return;looking=true;
   const mine=list,todo=Object.values(mine.films).filter(f=>!f.k),all=Object.keys(mine.films).length;let bad=false;
   for(let i=0;i<todo.length&&list===mine;i+=40){
-    status(`${all} film, bilgileri alınıyor (${all-todo.length+i}/${all})`);
+    status(`Film bilgileri alınıyor (${all-todo.length+i}/${all})`);
     const part=todo.slice(i,i+40);
     try{
       const by=await ask([...new Set(part.flatMap(f=>{const s=slug(f.t);return s?[s,s+'-'+f.y]:[]}))]);
@@ -373,7 +411,7 @@ async function lookup(){
   if(list!==mine)return lookup();
   while(busy)await pause(100);
   films=read(mine);if(now){now=films.find(f=>f.id===now.id)||null;if(now){ground(now);tidy(sheet(poster(now),'l'));details()}}
-  filters();controls();wall();status(bad?`${films.length} film. Bazı bilgiler alınamadı, uygulamayı yeniden açınca tekrar denenir`:'')}
+  filters();controls();wall();status(bad?'Bazı film bilgileri alınamadı, uygulamayı yeniden açınca tekrar denenir':'')}
 async function openOwner(){
   $('demo').disabled=true;
   try{const j=await fetch('watchlist.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject());if(list?.src!=='owner'){list={src:'owner'};fresh();keep()}load(j)}
@@ -389,7 +427,8 @@ const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
 $('hint').hidden=app||!/iPhone|iPad/.test(navigator.userAgent);
 if(navigator.share){$('share').hidden=false;$('share').addEventListener('click',()=>navigator.share({title:'Bu gece ne izlesem',text:'Letterboxd watchlist’inden rastgele film seçiyor.',url:location.origin+location.pathname}).catch(()=>{}))}
 function opening(){$('art').innerHTML=`<div class="sheet in build"><svg class="e0" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice">${[R(0,0,400,600,'a'),P('-40,640 440,330 440,640','b'),C(200,250,132,'g'),half(200,250,132,-33,'b'),C(200,250,44,'a'),G(-33,R(-200,430,800,30,'g')+R(-200,474,800,10,'c')),P('300,40 372,40 372,112','c')].map((s,i)=>`<g class="p" style="--i:${i};--x:${[0,420,0,-420][i%4]}px;--y:${[0,0,-620,0][i%4]}px">${s}</g>`).join('')}</svg></div>`}
-opening();filters();if(list)$('setup').hidden=true;
+opening();try{history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch{}
+filters();if(list)$('setup').hidden=$('intro').hidden=true;
 (async()=>{
   // Titles are measured, so the face has to be there first; after 3 s go on with the fallback.
   await Promise.race([Promise.all([document.fonts.load('700 100px Antonio','Aa'),document.fonts.load('700 100px Antonio','ğşūō')]),pause(3000)]).catch(()=>{});
