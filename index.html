@@ -410,7 +410,13 @@ async function ask(ids){
     return by}finally{clearTimeout(t)}}
 async function lookup(){
   if(looking||list?.src!=='own')return;looking=true;
-  const mine=list,todo=Object.values(mine.films).filter(f=>f.k!==2),all=Object.keys(mine.films).length;let bad=false;
+  const mine=list,open=Object.values(mine.films).filter(f=>f.k!==2);
+  // The two built-in lists hold checked details: use them first, ask Wikidata only for the rest.
+  if(open.length)try{
+    const known=Object.assign({},...(await Promise.all(['watchlist.json','top500.json'].map(u=>fetch(u).then(x=>x.json()).catch(()=>({}))))).map(j=>j.films||{}));
+    for(const f of open){const s=slug(f.t),o=[known[s+'-'+f.y],known[s]].find(o=>o&&o.r&&Math.abs(o.y-f.y)<2);if(o)Object.assign(f,{r:o.r,d:o.d,g:o.g,k:2})}
+    keepOwn()}catch{}
+  const todo=open.filter(f=>f.k!==2),all=Object.keys(mine.films).length;let bad=false;
   for(let i=0;i<todo.length&&list===mine;i+=40){
     status(`Film bilgileri alınıyor (${all-todo.length+i}/${all})`);
     const part=todo.slice(i,i+40);
