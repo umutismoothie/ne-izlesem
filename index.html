@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bu gece ne izlesem</title>
+<meta name="description" content="Letterboxd watchlist’inden rastgele film seçer.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#d7261e">
+<meta name="apple-mobile-web-app-title" content="Ne izlesem">
+<style>
+/* Hallmark · shape: app screen · theme: custom · idea: "every film in the list becomes a constructivist poster drawn from its own genre, decade and running time" · vibe: "loud, flat, geometric, made by hand" · faces: Antonio, Golos Text · axes: mid/grotesk-heavy/chromatic-red · genre: playful */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R3 V5 · weakest: R, eight palettes; held to one ground, one ink and three shape colours at a time */
+:root{color-scheme:light dark;
+--red:#d7261e;--black:#141414;--white:#fff;--grey:#b9b9b4;--yellow:#f4c20d;--orange:#ee6a1f;--maroon:#5a1e12;--sand:#f7d9a8;--blue:#1d3fbb;--pink:#f0568a;--rose:#f5b8c8;--green:#0e7c66;--navy:#1b2a6b;--teal:#4fc1c9;
+--wall:light-dark(#fff,#161616);--wall-ink:light-dark(#141414,#f4f4f2);--wall-soft:light-dark(#5c5c58,#b0b0aa);
+--display:"Antonio","Arial Narrow",Impact,sans-serif;--body:"Golos Text",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--wall);color:var(--wall-ink);font:400 16px/1.5 var(--body)}
+button,select,input{font:inherit;color:inherit}
+h1,h2{font-family:var(--display);font-weight:700;margin:0;overflow-wrap:break-word;text-wrap:balance}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* one era = one ground, one ink, three shape colours */
+.e0{--g:var(--red);--ink:var(--white);--a:var(--black);--b:var(--white);--c:var(--grey)}
+.e1960{--g:var(--yellow);--ink:var(--black);--a:var(--red);--b:var(--black);--c:var(--white)}
+.e1970{--g:var(--orange);--ink:var(--black);--a:var(--maroon);--b:var(--sand);--c:var(--white)}
+.e1980{--g:var(--blue);--ink:var(--white);--a:var(--yellow);--b:var(--pink);--c:var(--white)}
+.e1990{--g:var(--green);--ink:var(--white);--a:var(--rose);--b:var(--black);--c:var(--yellow)}
+.e2000{--g:var(--rose);--ink:var(--black);--a:var(--navy);--b:var(--red);--c:var(--white)}
+.e2010{--g:var(--teal);--ink:var(--black);--a:var(--orange);--b:var(--black);--c:var(--white)}
+.e2020{--g:var(--black);--ink:var(--white);--a:var(--teal);--b:var(--red);--c:var(--yellow)}
+svg .g{fill:var(--g)}svg .a{fill:var(--a)}svg .b{fill:var(--b)}svg .c{fill:var(--c)}
+svg text{font-family:var(--display);font-weight:700;fill:var(--ink)}
+</style>
+</head>
+<body>
+<style>
+.stage{display:grid;grid-template-columns:min(52vw,calc(max(100svh,640px)*2/3)) minmax(0,1fr);min-height:max(100svh,640px);background:var(--g);color:var(--ink);transition:background-color .35s,color .35s}
+.art{position:relative;overflow:hidden;background:var(--g);aspect-ratio:2/3;width:100%;align-self:start}
+.sheet{position:absolute;inset:0;transition:clip-path .27s cubic-bezier(.7,0,.2,1)}
+.sheet svg,.tile svg{display:block;width:100%;height:100%}
+.sheet.from-l{clip-path:inset(0 100% 0 0)}.sheet.from-r{clip-path:inset(0 0 0 100%)}
+.sheet.from-t{clip-path:inset(0 0 100% 0)}.sheet.from-b{clip-path:inset(100% 0 0 0)}
+.sheet.in{clip-path:inset(0)}
+.sheet.build .p{animation:fly .55s cubic-bezier(.15,.85,.25,1) backwards;animation-delay:calc(var(--i)*45ms)}
+@keyframes fly{from{transform:translate(var(--x),var(--y))}}
+.panel{display:grid;grid-template-rows:auto 1fr auto;gap:32px;padding:clamp(20px,3.2vw,48px);max-width:760px;width:100%}
+.source{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;margin:0;font-size:15px}
+.source a{color:inherit;text-underline-offset:3px;font-weight:600}
+.film{align-self:center}
+.film h1{font-size:clamp(44px,5.4vw,88px);line-height:1.04;letter-spacing:-.01em}
+.film h1.long{font-size:clamp(36px,4vw,64px)}.film h1.xlong{font-size:clamp(28px,3.1vw,46px);line-height:1.12}
+.film p{margin:12px 0 0;max-width:46ch;font-size:18px}
+.film .by{margin-top:20px;font-size:22px;font-weight:600;line-height:1.3}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}
+.go{min-height:64px;padding:0 36px;border:0;background:var(--ink);color:var(--g);font-size:20px;font-weight:600;cursor:pointer;transition:transform .12s}
+.go:hover{transform:translateY(-2px)}.go:active{transform:translateY(2px)}.go:focus-visible{outline-color:var(--ink)}
+.go:disabled{background:var(--g);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);cursor:not-allowed;transform:none}
+.open{color:inherit;font-weight:600;font-size:17px;line-height:44px;text-underline-offset:4px;text-decoration-thickness:2px}
+.open[hidden]{display:block;visibility:hidden}.open:hover{text-decoration-thickness:4px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px;padding-top:20px;border-top:3px solid var(--ink)}
+fieldset{grid-column:1/-1;border:0;margin:0;padding:0}
+legend,.f span{display:block;padding:0;margin-bottom:8px;font-size:15px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink)}
+.seg label{position:relative;display:grid;place-items:center;min-height:44px;padding:4px;text-align:center;font-size:15px;line-height:1.2;cursor:pointer}
+.seg label+label{border-left:2px solid var(--ink)}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--g);font-weight:600}
+.seg label:hover:not(:has(:checked)){text-decoration:underline;text-underline-offset:3px}
+.seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+select{width:100%;height:44px;padding:0 36px 0 12px;border:2px solid currentColor;border-radius:0;appearance:none;cursor:pointer;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 18px center/7px 7px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 11px center/7px 7px no-repeat}
+select option{background:var(--wall);color:var(--wall-ink)}
+@media(max-width:860px){
+.stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100svh}
+.art{width:auto;height:clamp(300px,50svh,560px);justify-self:center}
+.has-film h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.has-film .by{margin-top:0}
+.panel{gap:20px;max-width:none}.film .by{margin-top:12px;font-size:19px}.film p{margin-top:8px;font-size:16px}.film{min-height:116px;align-self:start}.panel{padding-top:16px}
+.go{flex:1 1 220px;min-height:56px}form{margin-top:20px;gap:12px}}
+@media(max-width:420px){.seg label{font-size:14px}}
+</style>
+<main>
+<section class="stage e0" id="stage" aria-label="Film seçici">
+  <div class="art" id="art" aria-hidden="true"></div>
+  <div class="panel">
+    <p class="source"><a href="https://letterboxd.com/umutismoothie/watchlist/">umutismoothie watchlist’i</a><span id="sync">Yükleniyor</span></p>
+    <div class="film" id="film" aria-live="polite">
+      <h1 id="title">Bu gece ne izlesem?</h1>
+      <p class="by" id="by"></p>
+      <p id="time">Watchlist’inden rastgele bir film çek.</p>
+      <p id="genres"></p>
+    </div>
+    <div>
+      <div class="acts"><button class="go" id="go" type="button" disabled>Film seç</button><a class="open" id="open" hidden>Letterboxd’da aç</a></div>
+      <form id="filters">
+        <fieldset><legend>Süre</legend><div class="seg" id="len"></div></fieldset>
+        <label class="f"><span>Tür</span><select id="genre"></select></label>
+        <label class="f"><span>Dönem</span><select id="era"></select></label>
+      </form>
+    </div>
+  </div>
+</section>
+<style>
+.wall{padding:clamp(40px,6vw,88px) clamp(16px,3.2vw,48px);max-width:1440px;margin:0 auto}
+.wall header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;margin-bottom:32px}
+.wall h2{font-size:clamp(34px,4vw,52px);line-height:1.08}
+.wall header p{margin:8px 0 0;max-width:58ch;color:var(--wall-soft)}
+.wall .f{width:210px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(168px,44%),1fr));gap:28px 16px;margin:0;padding:0;list-style:none}
+.tile{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.tile .pic{display:block;aspect-ratio:2/3;overflow:hidden;transition:transform .18s}
+.tile:hover .pic{transform:translateY(-6px)}.tile:active .pic{transform:none}
+.tile small{display:block;margin-top:8px;font-size:14px;color:var(--wall-soft)}
+.tile[aria-current=true] .pic{outline:4px solid var(--wall-ink);outline-offset:4px}
+.none{padding:32px 0;font-size:18px}
+.plain{min-height:44px;padding:0 20px;border:2px solid currentColor;background:none;font-weight:600;cursor:pointer}
+.plain:hover{background:var(--wall-ink);color:var(--wall)}
+</style>
+<section class="wall">
+  <header>
+    <div><h2 id="wallhead">Bütün watchlist</h2><p>Afişler filmin kendi verisinden çiziliyor: biçimi türü, rengi dönemi, eğimi süresi belirliyor. Birine dokunursan yukarıda açılır.</p></div>
+    <label class="f"><span>Sırala</span><select id="sort"><option value="new">Son eklenen önce</option><option value="old">İlk eklenen önce</option><option value="short">Kısadan uzuna</option><option value="year">Eskiden yeniye</option></select></label>
+  </header>
+  <ul class="tiles" id="tiles"></ul>
+  <div class="none" id="none" hidden><p>Bu filtrelere uyan film yok.</p><button class="plain" id="clear" type="button">Filtreleri temizle</button></div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)');
+const GENRES={action:'Aksiyon',adventure:'Macera',animation:'Animasyon',comedy:'Komedi',crime:'Suç',documentary:'Belgesel',drama:'Dram',family:'Aile',fantasy:'Fantastik',history:'Tarih',horror:'Korku',music:'Müzik',mystery:'Gizem',romance:'Romantik','science-fiction':'Bilim kurgu',thriller:'Gerilim','tv-movie':'TV filmi',war:'Savaş',western:'Western'};
+// The rarest genre a film has decides its composition, so that "drama" does not swallow the wall.
+const RANK=['western','documentary','horror','war','history','science-fiction','animation','music','mystery','fantasy','action','adventure','crime','thriller','romance','family','tv-movie','comedy','drama'];
+const LEN=[['all','Hepsi',()=>true],['s','90 dk’ya kadar',r=>r&&r<=90],['m','90–120 dk',r=>r>90&&r<=120],['l','2 saatten uzun',r=>r>120]];
+
+/* ---------- posters: 400 x 600, flat shapes only ---------- */
+function rng(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`,R=(x,y,w,h,c,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}" ${t}/>`,P=(p,c)=>`<polygon points="${p}" class="${c}"/>`,rot=(a,x=200,y=300)=>`transform="rotate(${a} ${x} ${y})"`,G=(a,s)=>`<g ${rot(a)}>${s}</g>`;
+const half=(x,y,r,a,c)=>`<path d="M${x-r} ${y}A${r} ${r} 0 0 1 ${x+r} ${y}Z" class="${c}" ${rot(a,x,y)}/>`;
+const quarter=(x,y,s,k,c)=>`<path d="M${x} ${y}h${s}a${s} ${s} 0 0 1 ${-s} ${s}Z" class="${c}" ${rot(k*90,x+s/2,y+s/2)}/>`;
+const FORMS={
+drama:(q,t)=>{const r=120+q()*60,k=q()*3|0,o=20+q()*50;return k===0?[half(200-o,300,r,t,'g'),half(200+o,300,r,t+180,'c'),G(t+90,R(-200,288,800,24,'b')),C(200+120*Math.cos(q()*6),300+120*Math.sin(q()*6),30,'b')]
+  :k===1?[G(t,R(60,-200,150,1000,'g')),half(200,300,r,t+90,'c'),half(200,300,r*.6,t-90,'b'),G(t,R(300,-200,20,1000,'c'))]
+  :[`<g ${rot(t,200,300-o)}>${R(200,-500,600,1600,'b')}</g>`,half(200,300-o,r,t-90,'g'),half(200,300-o,r,t+90,'c'),C(200,300-o,r*.3,'a')]},
+comedy:(q,t)=>{const o=[];for(let y=0;y<6;y++)for(let x=0;x<4;x++){const c='gbc'[q()*3|0];o.push(q()<.2?C(x*100+50,y*100+50,34,c):quarter(x*100,y*100,100,q()*4|0,c))}return[o.slice(0,8).join(''),o.slice(8,16).join(''),o.slice(16).join('')]},
+romance:(q,t)=>{const r=100+q()*50,a=q()*3.14,d=r*(.5+q()*.25),x=d*Math.cos(a),y=d*Math.sin(a),h=Math.sqrt(r*r-d*d),u=-h*Math.sin(a),v=h*Math.cos(a),cy=q()<.5?250:330;
+  return[C(200-x,cy-y,r,'g'),C(200+x,cy+y,r,'b'),`<path d="M${200+u} ${cy+v}A${r} ${r} 0 0 1 ${200-u} ${cy-v}A${r} ${r} 0 0 1 ${200+u} ${cy+v}Z" class="c"/>`,G(t-30,R(-200,cy+230,800,16,'c')+R(-200,cy-240,800,16,'b'))]},
+crime:(q,t)=>[P('200,-40 420,640 -20,640','g'),G(t/2,P('200,40 290,640 110,640','c')),R(0,430,400,46,'b'),C(200,250,54,'b'),C(200,250,20,'c')],
+thriller:(q,t)=>[8,7,6,5,4,3,2,1].map((k,i)=>{const s=k*62;return R(200-s/2,300-s/2,s,s,'gacb'[i%4],rot(t+i*(7+q()*5)))}),
+fantasy:(q,t)=>[C(110+q()*180,170,86,'c'),half(90,470,170,0,'g'),half(310,520,190,0,'b'),half(190,600,150,0,'c'),half(190,600,90,0,'g'),G(t,R(180,-60,12,300,'b'))],
+adventure:(q,t)=>[C(290-q()*180,190,70,'c'),P('-60,600 150,210 360,600','g'),P('140,600 320,320 520,600','b'),P('150,210 150,600 360,600','c'),G(t-20,R(-200,130,800,14,'b'))],
+action:(q,t)=>[0,1,2,3,4,5,6,7].map(i=>`<g ${rot(i*45+t,200,300)}>${P('200,300 150,-320 250,-320','gcb'[i%3])}</g>`).concat(C(200,300,62,'b')+C(200,300,30,'c')),
+'science-fiction':(q,t)=>[C(200,300,210,'g'),C(200,300,160,'a'),C(200,300,112,'c'),C(200,300,62,'b'),G(t,R(-200,294,800,12,'b')+C(390,300,26,'c')+C(30,300,40,'b'))],
+music:(q,t)=>[...Array(8)].map((_,i)=>{const h=120+q()*400;return R(i*50+5,600-h,40,h,'gbc'[i%3])}).concat(G(t-30,C(200,130,64,'g')+C(200,130,18,'c'))),
+war:(q,t)=>[G(t,R(-250,220,900,110,'g')),G(t+78,R(-250,270,900,70,'b')),G(t+42,R(-250,300,900,26,'c')),P('0,600 0,400 220,600','c'),R(260,60,80,80,'g',rot(t,300,100))],
+animation:(q,t)=>[...Array(9)].map((_,i)=>C(70+i%3*130,110+(i/3|0)*190,30+q()*46,'gbc'[(i+(q()*3|0))%3])).concat(G(t-20,R(-200,196,800,14,'b')+R(-200,390,800,14,'g'))),
+mystery:(q,t)=>[half(200,300,190,0,'g'),half(200,300,190,180,'c'),C(200,300,104,'b'),C(200+(q()-.5)*60,300,44,'c'),G(t-20,R(-200,40,800,30,'g')+R(-200,530,800,30,'b'))],
+history:(q,t)=>[0,1,2,3].map(i=>R(38+i*88,200,56,330,i%2?'b':'g')).concat(R(10,530,380,40,'c'),half(200,200,190,0,'c'),C(200,140,36,'b'),G(t-20,R(-200,60,800,12,'g'))),
+horror:(q,t)=>[P('0,0 400,0 400,120 350,330 300,120 250,360 200,120 150,300 100,120 50,350 0,120','b'),P('0,600 400,600 400,500 340,380 280,500 210,390 140,500 70,400 0,500','g'),C(130+q()*140,390,34,'c')],
+documentary:(q,t)=>[...Array(6)].map((_,y)=>[...Array(4)].map((_,x)=>C(50+x*100,50+y*100,10+q()*38,'gbc'[(x+y)%3])).join('')),
+western:(q,t)=>[C(200,280,170,'c'),...[0,1,2,3,4].map(i=>R(0,290+i*34,400,8+i*5,'a')),R(0,460,400,140,'g'),G(t-30,R(290,200,34,360,'b'))]};
+FORMS.family=FORMS.animation;FORMS['tv-movie']=FORMS.comedy;
+const eraOf=y=>!y||y<1960?'e0':'e'+Math.min(2020,Math.floor(y/10)*10);
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pen=document.createElement('canvas').getContext('2d');
+const widthOf=t=>{pen.font='700 100px Antonio, "Arial Narrow", sans-serif';return pen.measureText(t).width/100};
+// Break the title every possible way into 1 to 5 lines, stretch each line to the poster's width, keep the setting with most ink.
+function setTitle(t,W=352,H=236,CAP=150){
+  const w=t.split(/\s+/),n=w.length;let best=null;
+  const line=(a,b)=>w.slice(a,b).join(' '),memo={};
+  const split=(a,k)=>{const key=a+'_'+k;if(memo[key])return memo[key];if(k===1)return memo[key]={m:widthOf(line(a,n)),l:[line(a,n)]};let o={m:1e9,l:[]};for(let b=a+1;b<=n-k+1;b++){const x=split(b,k-1),m=Math.max(widthOf(line(a,b)),x.m);if(m<o.m)o={m,l:[line(a,b),...x.l]}}return memo[key]=o};
+  for(let k=1;k<=Math.min(5,n);k++){
+    const l=split(0,k).l,sz=l.map(x=>Math.min(CAP,W/widthOf(x))),h=sz.reduce((a,b)=>a+b,0)*1.06,q=Math.min(1,H/h);
+    const ink=l.reduce((a,x,i)=>a+widthOf(x)*(sz[i]*q)**2,0);
+    if(!best||ink>best.ink)best={ink,h:h*q,lines:l.map((x,i)=>[x,sz[i]*q])}}
+  return best}
+function poster(f){
+  const q=rng(f.id),t=Math.round(Math.max(0,Math.min(1,((f.r||110)-75)/110))*80),k=RANK.find(g=>f.g.includes(g))||'drama';
+  const from=i=>`style="--i:${Math.min(i,8)};--x:${[-420,420,0,0][i%4]}px;--y:${[0,0,-620,620][i%4]}px"`;
+  const forms=FORMS[k](q,t),T=setTitle(f.t),top=q()<.35,slant=(q()<.5?-1:1)*(14+q()*34),h=T.h+92+Math.abs(slant)*.75,edge=top?h:600-h;
+  const by=[f.d[0],f.y].filter(Boolean).join(', '),bs=Math.min(27,352/widthOf(by));
+  const field=top?`-10,-10 410,-10 410,${edge+slant} -10,${edge-slant}`:`-10,610 410,610 410,${edge-slant} -10,${edge+slant}`;
+  const rule=(d,o)=>`-10,${edge+(top?-slant:slant)+d} 410,${edge+(top?slant:-slant)+d} 410,${edge+(top?slant:-slant)+o} -10,${edge+(top?-slant:slant)+o}`;
+  let y=top?22:600-T.h-58,text='';
+  for(const[l,z]of T.lines){y+=z*1.06;text+=`<text x="24" y="${(y-z*.14).toFixed(1)}" font-size="${z.toFixed(1)}">${esc(l)}</text>`}
+  text+=`<text x="24" y="${(y+34).toFixed(1)}" font-size="${bs.toFixed(1)}">${esc(by)}</text>`;
+  return`<svg class="${eraOf(f.y)}" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect y="${top?(edge-50).toFixed(1):0}" width="400" height="${(top?650-edge:edge+50).toFixed(1)}" class="a"/><g transform="translate(0 ${(top?h*.3:-h*.42).toFixed(1)})">${forms.map((s,i)=>`<g class="p" ${from(i)}>${s}</g>`).join('')}</g><g class="p" style="--i:5;--x:0px;--y:${top?-400:400}px">${P(rule(top?0:-14,top?14:0),'c')}${P(field,'g')}${text}</g></svg>`}
+
+/* ---------- state ---------- */
+const KEY='film-secici',saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}})();
+let films=[],now=null,busy=false,seen=new Set(saved.seen||[]),meta={};
+const st={len:saved.len||'all',genre:saved.genre||'all',era:saved.era||'all',sort:saved.sort||'new'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...st,seen:[...seen],now:now?.id,at:now?Date.now():0}))}catch{}};
+const okLen=f=>LEN.find(l=>l[0]===st.len)[2](f.r),okGenre=f=>st.genre==='all'||f.g.includes(st.genre),okEra=f=>st.era==='all'||decade(f)===+st.era;
+const decade=f=>Math.floor(f.y/10)*10,pool=()=>films.filter(f=>okLen(f)&&okGenre(f)&&okEra(f));
+const dur=m=>{const h=m/60|0,r=m%60;return[h&&h+' saat',r&&r+' dakika'].filter(Boolean).join(' ')};
+
+function words(f){const n=f.t.length;$('title').textContent=f.t;$('title').lang='en';$('title').className=n>34?'xlong':n>16?'long':''}
+function details(){
+  const f=now;if(!f)return;
+  $('by').textContent=[f.d.join(', '),f.y].filter(Boolean).join(', ');
+  const end=new Date(Date.now()+f.r*6e4).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  $('time').textContent=f.r?`${dur(f.r)} sürüyor. Şimdi başlarsan ${end} gibi biter.`:'';
+  $('genres').textContent=f.g.map(g=>GENRES[g]).filter(Boolean).join(', ');
+  $('open').hidden=false;$('open').href='https://letterboxd.com/film/'+f.id+'/';
+  document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-current',t.dataset.id===f.id));
+}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function sheet(html,from,build){
+  const d=document.createElement('div');d.className='sheet from-'+from+(build?' build':'');d.innerHTML=html;$('art').append(d);
+  d.offsetWidth;d.classList.add('in');return d}
+const tidy=d=>[...$('art').children].forEach(c=>c!==d&&c.remove());
+function ground(f){$('stage').className='stage has-film '+eraOf(f.y)}
+
+async function show(f,shuffle){
+  if(busy)return;busy=true;
+  // Four sheets at most three a second: quick enough to feel like a draw, slow enough not to flash.
+  if(shuffle&&!still.matches){
+    $('film').setAttribute('aria-busy','true');['by','time','genres'].forEach(i=>$(i).textContent='\u00a0');$('open').hidden=true;
+    const p=pool().filter(x=>x.id!==f.id),dirs=['l','t','r'];
+    for(let i=0;i<Math.min(3,p.length);i++){const x=p.splice(Math.random()*p.length|0,1)[0];words(x);const d=sheet(poster(x),dirs[i]);await pause(340);tidy(d)}
+  }
+  now=f;words(f);ground(f);const d=sheet(poster(f),'b',!still.matches);details();$('film').removeAttribute('aria-busy');
+  await pause(still.matches?0:300);tidy(d);busy=false;save();controls();
+}
+function pick(){
+  if(busy)return;
+  const all=pool();if(!all.length)return;
+  let left=all.filter(f=>!seen.has(f.id));
+  if(!left.length){all.forEach(f=>seen.delete(f.id));left=all.filter(f=>all.length<2||f.id!==now?.id)}
+  const f=left[crypto.getRandomValues(new Uint32Array(1))[0]%left.length];seen.add(f.id);show(f,true)}
+
+/* ---------- controls and wall ---------- */
+function options(el,list,val){el.replaceChildren(...list.map(([v,t])=>new Option(t,v,false,v===val)));el.value=val}
+function controls(){
+  const n=pool().length;$('go').disabled=!n;
+  $('go').textContent=!films.length?'Film seç':n?`${n} film arasından seç`:'Uyan film yok';
+}
+function filters(){
+  const count=(k,test)=>films.filter(f=>(k==='genre'||okGenre(f))&&(k==='era'||okEra(f))&&okLen(f)&&test(f)).length;
+  const gs=Object.keys(GENRES).filter(g=>films.some(f=>f.g.includes(g))).sort((a,b)=>GENRES[a].localeCompare(GENRES[b],'tr'));
+  const es=[...new Set(films.map(decade))].filter(Boolean).sort();
+  if(films.length){if(st.genre!=='all'&&!gs.includes(st.genre))st.genre='all';if(st.era!=='all'&&!es.includes(+st.era))st.era='all'}
+  options($('genre'),[['all','Hepsi'],...gs.map(g=>[g,`${GENRES[g]} (${count('genre',f=>f.g.includes(g))})`])],st.genre);
+  options($('era'),[['all','Hepsi'],...es.map(e=>[String(e),`${e}’${/[13469]0$/.test(e)?'lar':'ler'} (${count('era',f=>decade(f)===e)})`])],st.era);
+}
+const SORT={new:(a,b)=>b.n-a.n,old:(a,b)=>a.n-b.n,short:(a,b)=>(a.r||999)-(b.r||999),year:(a,b)=>a.y-b.y};
+function wall(){
+  const p=pool().sort(SORT[st.sort]);
+  $('wallhead').textContent=p.length===films.length?'Bütün watchlist':`Filtreye uyan ${p.length} film`;
+  $('tiles').replaceChildren(...p.map(f=>{const li=document.createElement('li'),b=document.createElement('button'),pic=document.createElement('span'),s=document.createElement('small');
+    b.type='button';b.className='tile';b.dataset.id=f.id;b.setAttribute('aria-current',f.id===now?.id);pic.className='pic';pic.innerHTML=poster(f);b.setAttribute('aria-label',f.t);s.textContent=[f.y,f.r&&f.r+' dk'].filter(Boolean).join(', ');b.append(pic,s);li.append(b);return li}));
+  $('none').hidden=!films.length||p.length>0}
+function changed(){filters();controls();wall();save()}
+
+$('len').innerHTML=LEN.map(([v,t])=>`<label><input type="radio" name="len" id="len-${v}" value="${v}"${v===st.len?' checked':''}>${t}</label>`).join('');
+$('sort').value=st.sort;
+$('filters').addEventListener('submit',e=>e.preventDefault());
+$('filters').addEventListener('change',e=>{const t=e.target;st[t.name==='len'?'len':t.id]=t.value;changed()});
+$('sort').addEventListener('change',e=>{st.sort=e.target.value;wall();save()});
+$('clear').addEventListener('click',()=>{st.len=st.genre=st.era='all';$('len-all').checked=true;changed()});
+$('go').addEventListener('click',pick);
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile'),f=b&&films.find(x=>x.id===b.dataset.id);if(!f||busy)return;scrollTo({top:0,behavior:still.matches?'auto':'smooth'});show(f,false)});
+setInterval(details,30000);
+
+/* ---------- data: one shared document, kept in step with Letterboxd by a scheduled task ---------- */
+function synced(){
+  if(!meta.at)return`${films.length} film`;
+  const d=new Date(meta.at),old=Date.now()-d>2.5*864e5;
+  return`${films.length} film, ${old?'güncel olmayabilir, ':''}son eşitleme ${d.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`}
+function load(doc){
+  meta=doc;
+  films=Object.entries(doc.films||{}).filter(([id,f])=>/^[a-z0-9-]+$/.test(id)&&f&&f.t).map(([id,f])=>({id,t:String(f.t),y:+f.y||0,r:+f.r||0,n:+f.n||0,d:[].concat(f.d||[]).map(String),g:[].concat(f.g||[]).filter(g=>GENRES[g])}));
+  $('sync').textContent=synced();
+  if(!now&&saved.now&&Date.now()-saved.at<432e5){const f=films.find(x=>x.id===saved.now);if(f){now=f;words(f);ground(f);tidy(sheet(poster(f),'l'));details()}}
+  filters();controls();wall()}
+const fail=t=>{if(!films.length){$('sync').textContent='Bağlantı yok';$('time').textContent=t}};
+$('art').innerHTML=`<div class="sheet in build"><svg class="e0" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice">${[R(0,0,400,600,'a'),P('-40,640 440,330 440,640','b'),C(200,250,132,'g'),half(200,250,132,-33,'b'),C(200,250,44,'a'),G(-33,R(-200,430,800,30,'g')+R(-200,474,800,10,'c')),P('300,40 372,40 372,112','c')].map((s,i)=>`<g class="p" style="--i:${i};--x:${[0,420,0,-420][i%4]}px;--y:${[0,0,-620,0][i%4]}px">${s}</g>`).join('')}</svg></div>`;
+filters();
+(async()=>{
+  // Titles are measured, so the face has to be there first; after 3 s go on with the fallback.
+  await Promise.race([Promise.all([document.fonts.load('700 100px Antonio','Aa'),document.fonts.load('700 100px Antonio','ğşūō')]),pause(3000)]).catch(()=>{});
+  const timer=setTimeout(()=>fail('Watchlist yüklenemedi. Sayfayı yenileyip tekrar dene.'),10000);
+  try{
+    if(!window.claude){const j=await fetch('watchlist.json',{cache:'no-cache'}).then(x=>x.json());clearTimeout(timer);return load(j)}
+    const db=await window.claude.use('db');
+    if(!db){clearTimeout(timer);return fail('Watchlist’i görmek için Claude hesabınla giriş yapmış olman gerekiyor.')}
+    db.doc('watchlist/current').onSnapshot(s=>{clearTimeout(timer);s.exists?load(s.data()):fail('Watchlist henüz eşitlenmedi.')},()=>{clearTimeout(timer);fail('Watchlist yüklenemedi. Sayfayı yenileyip tekrar dene.')})
+  }catch{clearTimeout(timer);fail('Watchlist yüklenemedi. Sayfayı yenileyip tekrar dene.')}
+})();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

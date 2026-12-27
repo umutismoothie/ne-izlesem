@@ -1,0 +1,8 @@
+@font-face{font-family:'Antonio';font-weight:700;font-display:swap;unicode-range:U+100-130,U+132-2FF,U+1E00-1EFF;src:url(fonts/antonio-latin-ext-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Antonio';font-weight:700;font-display:swap;unicode-range:U+0-FF,U+131,U+2000-206F;src:url(fonts/antonio-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Golos Text';font-weight:400;font-display:swap;unicode-range:U+100-130,U+132-2FF,U+1E00-1EFF;src:url(fonts/golos-text-latin-ext-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Golos Text';font-weight:400;font-display:swap;unicode-range:U+0-FF,U+131,U+2000-206F;src:url(fonts/golos-text-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Golos Text';font-weight:500;font-display:swap;unicode-range:U+100-130,U+132-2FF,U+1E00-1EFF;src:url(fonts/golos-text-latin-ext-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Golos Text';font-weight:500;font-display:swap;unicode-range:U+0-FF,U+131,U+2000-206F;src:url(fonts/golos-text-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Golos Text';font-weight:600;font-display:swap;unicode-range:U+100-130,U+132-2FF,U+1E00-1EFF;src:url(fonts/golos-text-latin-ext-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Golos Text';font-weight:600;font-display:swap;unicode-range:U+0-FF,U+131,U+2000-206F;src:url(fonts/golos-text-latin-600-normal.woff2) format('woff2')}
