@@ -13,6 +13,7 @@ Uygulama şifre istemez. Dosya yalnızca cihazda okunur, içinden sadece `watchl
 ## Dosyalar
 - `index.html`: uygulamanın tamamı. Afişler filmin türü, dönemi ve süresinden çiziliyor.
 - `watchlist.json`: umutismoothie listesi, zamanlanmış bir görevle güncelleniyor.
+- `top500.json`: Letterboxd’un resmî Top 500 listesi, 21 Aralık 2026 sıralaması.
 - `sw.js`: internetsiz açılmasını sağlıyor.
 
 Yazı tipleri: Antonio ve Golos Text (SIL Open Font License). Film bilgileri: Wikidata (CC0). Letterboxd ile resmî bir bağı yoktur.

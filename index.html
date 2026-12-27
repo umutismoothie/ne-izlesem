@@ -127,7 +127,7 @@ select option{background:var(--wall);color:var(--wall-ink)}
       <p id="genres"></p>
     </div>
     <div id="setup">
-      <div class="acts"><button class="go" id="mine" type="button" hidden><span>Kendi listemi aç</span><small id="mineinfo"></small></button><button class="go" id="add" type="button">Watchlist’imi yükle</button><button class="alt" id="demo" type="button">umutismoothie listesini aç</button></div>
+      <div class="acts"><button class="go" id="mine" type="button" hidden><span>Kendi listemi aç</span><small id="mineinfo"></small></button><button class="go" id="add" type="button">Watchlist’imi yükle</button><button class="alt" id="top" type="button">Letterboxd Top 500’ü aç</button><button class="alt" id="demo" type="button">umutismoothie listesini aç</button></div>
       <input type="file" id="file" accept=".zip,.csv,application/zip,text/csv" hidden>
       <p class="err" id="err" role="alert" hidden></p>
       <div class="how"><h2 id="howhead">Dosyayı nereden alacaksın?</h2>
@@ -155,6 +155,7 @@ select option{background:var(--wall);color:var(--wall-ink)}
 .wall header p{margin:8px 0 0;max-width:58ch;color:var(--wall-soft)}
 .wall .f{width:210px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(168px,44%),1fr));gap:28px 16px;margin:0;padding:0;list-style:none}
+.tiles li{content-visibility:auto;contain-intrinsic-size:auto 300px;padding-top:8px;margin-top:-8px}
 .tile{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
 .tile .pic{display:block;aspect-ratio:2/3;overflow:hidden;transition:transform .18s}
 .tile:hover .pic{transform:translateY(-6px)}.tile:active .pic{transform:none}
@@ -167,7 +168,7 @@ select option{background:var(--wall);color:var(--wall-ink)}
 </style>
 <section class="wall" id="wall" hidden>
   <header>
-    <div><h2 id="wallhead">Bütün watchlist</h2><p>Afişler filmin kendi verisinden çiziliyor: biçimi türü, rengi dönemi, eğimi süresi belirliyor. Birine dokununca film açılır.</p></div>
+    <div><h2 id="wallhead">Bütün liste</h2><p>Afişler filmin kendi verisinden çiziliyor: biçimi türü, rengi dönemi, eğimi süresi belirliyor. Birine dokununca film açılır.</p></div>
     <label class="f"><span>Sırala</span><select id="sort"><option value="new">Son eklenen önce</option><option value="old">İlk eklenen önce</option><option value="short">Kısadan uzuna</option><option value="year">Eskiden yeniye</option></select></label>
   </header>
   <ul class="tiles" id="tiles"></ul>
@@ -247,7 +248,7 @@ const dur=m=>{const h=m/60|0,r=m%60;return[h&&h+' saat',r&&r+' dakika'].filter(B
 function words(f){const n=f.t.length;$('title').textContent=f.t;$('title').lang='en';$('title').className=n>34?'xlong':n>16?'long':''}
 function details(){
   const f=now;if(!f)return;
-  $('by').textContent=[f.d.join(', '),f.y].filter(Boolean).join(', ');
+  $('by').textContent=[f.d.join(', '),f.y].filter(Boolean).join(', ')+(f.p?`, Top 500’de ${f.p}. sırada`:'');
   const end=new Date(Date.now()+f.r*6e4).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
   $('time').textContent=f.r?`${dur(f.r)} sürüyor. Şimdi başlarsan ${end} gibi biter.`:'';
   $('genres').textContent=f.g.map(g=>GENRES[g]).filter(Boolean).join(', ');
@@ -313,9 +314,9 @@ function filters(){
 const SORT={new:(a,b)=>b.n-a.n,old:(a,b)=>a.n-b.n,short:(a,b)=>(a.r||999)-(b.r||999),year:(a,b)=>a.y-b.y};
 function wall(){
   const p=pool().sort(SORT[st.sort]);
-  $('wallhead').textContent=p.length===films.length?'Bütün watchlist':`Filtreye uyan ${p.length} film`;
+  $('wallhead').textContent=p.length===films.length?'Bütün liste':`Filtreye uyan ${p.length} film`;
   $('tiles').replaceChildren(...p.map(f=>{const li=document.createElement('li'),b=document.createElement('button'),pic=document.createElement('span'),s=document.createElement('small');
-    b.type='button';b.className='tile';b.dataset.id=f.id;b.setAttribute('aria-current',f.id===now?.id);pic.className='pic';pic.innerHTML=poster(f);b.setAttribute('aria-label',f.t);s.textContent=[f.y,f.r&&f.r+' dk'].filter(Boolean).join(', ');b.append(pic,s);li.append(b);return li}));
+    b.type='button';b.className='tile';b.dataset.id=f.id;b.setAttribute('aria-current',f.id===now?.id);pic.className='pic';pic.innerHTML=poster(f);b.setAttribute('aria-label',f.t);s.textContent=[f.p&&'#'+f.p,f.y,f.r&&f.r+' dk'].filter(Boolean).join(', ');b.append(pic,s);li.append(b);return li}));
   $('none').hidden=!films.length||p.length>0}
 function changed(){filters();controls();wall();save()}
 
@@ -332,7 +333,7 @@ $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile'),f=b&&f
 setInterval(details,30000);
 
 /* ---------- whose list: your own export, kept on this device, or umutismoothie's, kept in step by a scheduled task ---------- */
-const LIST='film-secici-liste',OWN='film-secici-kendi',OWNER='umutismoothie';
+const LIST='film-secici-liste',OWN='film-secici-kendi',OWNER='umutismoothie',TOP='film-secici-top';
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 let list=get(LIST),own=get(OWN),looking=false;
 // Until 28 December the uploaded list itself sat in LIST and was lost on a switch: move it over.
@@ -341,17 +342,17 @@ if(list?.src==='own')list=own?.films?own:null;
 const keep=()=>put(LIST,{src:list.src}),keepOwn=()=>put(OWN,own);
 const when=d=>new Date(d).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 function status(t){
-  const me=list?.src==='own';$('who').textContent=t?'':(me?'Senin listen':OWNER)+', ';
-  $('sync').textContent=t||(me?`${when(list.at)} yüklemesi`:`${Date.now()-new Date(meta.at)>2.5*864e5?'güncel olmayabilir, ':''}son eşitleme ${when(meta.at)}`)}
+  const me=list?.src==='own';$('who').textContent=t?'':(me?'Senin listen':list?.src==='top'?'Letterboxd Top 500':OWNER)+', ';
+  $('sync').textContent=t||(me?`${when(list.at)} yüklemesi`:list?.src==='top'?`${new Date(meta.at).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})} sıralaması`:`${Date.now()-new Date(meta.at)>2.5*864e5?'güncel olmayabilir, ':''}son eşitleme ${when(meta.at)}`)}
 function read(doc){
-  return Object.entries(doc.films||{}).filter(([id,f])=>/^[a-z0-9-]+$/.test(id)&&f&&f.t).map(([id,f])=>({id,t:String(f.t),y:+f.y||0,r:+f.r||0,n:+f.n||0,u:/^https:\/\/(boxd\.it|letterboxd\.com)\//.test(f.u)?f.u:'',d:[].concat(f.d||[]).map(String),g:[].concat(f.g||[]).filter(g=>GENRES[g])}))}
+  return Object.entries(doc.films||{}).filter(([id,f])=>/^[a-z0-9-]+$/.test(id)&&f&&f.t).map(([id,f])=>({id,t:String(f.t),y:+f.y||0,r:+f.r||0,n:+f.n||0,p:+f.p||0,u:/^https:\/\/(boxd\.it|letterboxd\.com)\//.test(f.u)?f.u:'',d:[].concat(f.d||[]).map(String),g:[].concat(f.g||[]).filter(g=>GENRES[g])}))}
 function load(doc){
-  meta=doc;films=read(doc);setup(false);status();
+  meta=doc;films=read(doc);setup(false);status();const t=list?.src==='top';$('sort').options[0].text=t?'Sıralamaya göre':'Son eklenen önce';$('sort').options[1].text=t?'500’den 1’e':'İlk eklenen önce';
   filters();controls();wall()}
 function setup(on){
   $('setup').hidden=!on;$('intro').hidden=!on;$('controls').hidden=on;$('wall').hidden=on;$('stage').classList.toggle('setup',on);$('back').hidden=!on||!list;$('err').hidden=true;
   const has=!!own?.films;$('mine').hidden=$('renew').hidden=!has;$('add').hidden=has;
-  $('intro').textContent=has?'Hangi listeden seçelim?':'Letterboxd watchlist’ini yükle, filmi uygulama seçsin.';
+  $('intro').textContent=has?'Hangi listeden seçelim?':'Kendi watchlist’ini yükle ya da hazır bir listeyle başla.';
   $('howhead').textContent=has?'Listeni güncellemek istersen':'Dosyayı nereden alacaksın?';
   if(has)$('mineinfo').textContent=`${Object.keys(own.films).length} film, ${when(own.at)} yüklemesi`;
 
@@ -408,17 +409,17 @@ async function ask(ids){
     const by={};for(const b of (await x.json()).results.bindings){const o=by[b.s.value]??={r:[],y:[],d:[],g:[]};o[b.p.value]?.push(b.p.value==='d'||b.p.value==='g'?b.xLabel?.value||'':+b.x.value)}
     return by}finally{clearTimeout(t)}}
 async function lookup(){
-  if(looking||list?.src!=='own')return;looking=true;
-  const mine=list,todo=Object.values(mine.films).filter(f=>!f.k),all=Object.keys(mine.films).length;let bad=false;
+  if(looking||!list?.films)return;looking=true;
+  const mine=list,top=mine.src==='top',todo=Object.entries(mine.films).filter(([,f])=>!f.k),all=Object.keys(mine.films).length;let bad=false;
   for(let i=0;i<todo.length&&list===mine;i+=40){
     status(`Film bilgileri alınıyor (${all-todo.length+i}/${all})`);
     const part=todo.slice(i,i+40);
     try{
-      const by=await ask([...new Set(part.flatMap(f=>{const s=slug(f.t);return s?[s,s+'-'+f.y]:[]}))]);
-      for(const f of part){const s=slug(f.t),near=o=>o&&(!o.y.length||!f.y||o.y.some(y=>Math.abs(y-f.y)<2)),o=[by[s+'-'+f.y],by[s]].find(near);
-        if(o){f.r=Math.round(o.r.filter(m=>m>=20&&m<=1000).sort((a,b)=>a-b)[0]||0);f.d=[...new Set(o.d.filter(x=>x&&!/^Q\d+$/.test(x)))].slice(0,3);f.g=[...new Set(o.g.flatMap(x=>KIND.filter(k=>k[0].test(x.toLowerCase())).map(k=>k[1])))]}
+      const by=await ask([...new Set(part.flatMap(([id,f])=>{const s=slug(f.t);return top?[id]:s?[s,s+'-'+f.y]:[]}))]);
+      for(const[id,f]of part){const s=slug(f.t),near=o=>o&&(!o.y.length||!f.y||o.y.some(y=>Math.abs(y-f.y)<2)),o=top?by[id]:[by[s+'-'+f.y],by[s]].find(near);
+        if(o){f.r=Math.round(o.r.filter(m=>m>=20&&m<=1000).sort((a,b)=>a-b)[0]||0);f.d=[...new Set(o.d.filter(x=>x&&!/^Q\d+$/.test(x)))].slice(0,3);if(!top)f.g=[...new Set(o.g.flatMap(x=>KIND.filter(k=>k[0].test(x.toLowerCase())).map(k=>k[1])))]}
         f.k=1}
-      keepOwn()}catch{bad=true;break}
+      if(top)put(TOP,{at:meta.at,d:Object.fromEntries(Object.entries(mine.films).filter(([,f])=>f.k).map(([id,f])=>[id,[f.r,f.d]]))});else keepOwn()}catch{bad=true;break}
     await pause(400)}
   looking=false;
   if(list!==mine)return lookup();
@@ -431,6 +432,17 @@ async function openOwner(){
   catch{setup(true);oops('Liste açılamadı. İnternet bağlantını kontrol edip tekrar dene.')}
   $('demo').disabled=false}
 
+async function openTop(){
+  $('top').disabled=true;
+  try{
+    if(list?.src==='top'&&list.films){setup(false);status()}
+    else{
+      const j=await fetch('top500.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()),had=get(TOP)?.d||{},same=list?.src==='top';
+      for(const[id,f]of Object.entries(j.films)){if(had[id])Object.assign(f,{r:had[id][0]||f.r,d:had[id][1]?.length?had[id][1]:f.d,k:1});if(f.r&&f.d.length)f.k=1}
+      list={src:'top',at:j.at,films:j.films};if(!same){fresh();keep()}load(j);lookup()}}
+  catch{setup(true);oops('Liste açılamadı. İnternet bağlantını kontrol edip tekrar dene.')}
+  $('top').disabled=false}
+$('top').addEventListener('click',openTop);
 for(const i of['add','renew'])$(i).addEventListener('click',()=>$('file').click());
 $('mine').addEventListener('click',()=>{if(list===own){setup(false);status();return}list=own;keep();fresh();load(list);lookup()});
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];$('err').hidden=true;await take(f);e.target.value=''});
@@ -446,7 +458,7 @@ filters();if(list)$('setup').hidden=$('intro').hidden=true;
 (async()=>{
   // Titles are measured, so the face has to be there first; after 3 s go on with the fallback.
   await Promise.race([Promise.all([document.fonts.load('700 100px Antonio','Aa'),document.fonts.load('700 100px Antonio','ğşūō')]),pause(3000)]).catch(()=>{});
-  if(list?.src==='own'&&list.films){load(list);lookup()}else if(list?.src==='owner')openOwner();else{list=null;setup(true)}
+  if(list?.src==='own'&&list.films){load(list);lookup()}else if(list?.src==='top')openTop();else if(list?.src==='owner')openOwner();else{list=null;setup(true)}
 })();
 }
 </script>
