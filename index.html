@@ -333,7 +333,7 @@ $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile'),f=b&&f
 setInterval(details,30000);
 
 /* ---------- whose list: your own export, kept on this device, or umutismoothie's, kept in step by a scheduled task ---------- */
-const LIST='film-secici-liste',OWN='film-secici-kendi',OWNER='umutismoothie',TOP='film-secici-top';
+const LIST='film-secici-liste',OWN='film-secici-kendi',OWNER='umutismoothie';
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 let list=get(LIST),own=get(OWN),looking=false;
 // Until 28 December the uploaded list itself sat in LIST and was lost on a switch: move it over.
@@ -394,7 +394,7 @@ async function take(file){
     body.forEach((x,i)=>{const b=slug(x[N])||'film';let id=b;for(let k=2;out[id];k++)id=b+'-'+k;out[id]={t:x[N],y:+x[Y]||0,r:0,d:[],g:[],n:i+1,u:x[U]||''}});
     if(!body.length)return oops('Bu dosyadaki watchlist boş. Letterboxd’da watchlist’ine film ekleyip yeniden dışa aktar.');
     // Films already looked up keep their details when the list is loaded again.
-    if(own?.films)for(const f of Object.values(out)){const o=Object.values(own.films).find(o=>o.k&&o.t===f.t&&o.y===f.y);if(o)Object.assign(f,{r:o.r,d:o.d,g:o.g,k:1})}
+    if(own?.films)for(const f of Object.values(out)){const o=Object.values(own.films).find(o=>o.k===2&&o.t===f.t&&o.y===f.y);if(o)Object.assign(f,{r:o.r,d:o.d,g:o.g,k:2})}
     list=own={src:'own',at:Date.now(),films:out};fresh();load(list);
     if(!keep()||!keepOwn())status(`Bu cihaz listeyi saklayamadı, sayfa kapanınca yeniden yüklemen gerekir.`);
     lookup();
@@ -403,23 +403,23 @@ async function take(file){
 /* ---------- running time, director and genre from Wikidata (open data, no key) ---------- */
 const KIND=[[/science fiction/,'science-fiction'],[/animat|anime/,'animation'],[/documentary/,'documentary'],[/horror/,'horror'],[/western/,'western'],[/\bwar\b/,'war'],[/histor|period/,'history'],[/music/,'music'],[/myster|detective/,'mystery'],[/fantas|fairy tale/,'fantasy'],[/action|martial arts|superhero/,'action'],[/adventure|road movie/,'adventure'],[/crime|gangster|heist|noir/,'crime'],[/thriller/,'thriller'],[/roman(ce|tic)/,'romance'],[/family|children/,'family'],[/comed|satir|parody/,'comedy'],[/drama/,'drama']];
 async function ask(ids){
-  const q=`SELECT ?s ?p ?x ?xLabel WHERE { VALUES ?s { ${ids.map(x=>`"${x}"`).join(' ')} } ?f wdt:P6127 ?s . { ?f wdt:P2047 ?x . BIND("r" AS ?p) } UNION { ?f wdt:P577 ?t . BIND(YEAR(?t) AS ?x) BIND("y" AS ?p) } UNION { ?f wdt:P57 ?x . BIND("d" AS ?p) } UNION { ?f wdt:P136 ?x . BIND("g" AS ?p) } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul,tr,fr,de,es,it" . } }`;
+  const q=`SELECT ?s ?p ?x ?xLabel WHERE { VALUES ?s { ${ids.map(x=>`"${x}"`).join(' ')} } ?f wdt:P6127 ?s . { ?f p:P2047 ?m . ?m ps:P2047 ?x ; wikibase:rank ?k . FILTER(?k != wikibase:DeprecatedRank) BIND("r" AS ?p) } UNION { ?f wdt:P577 ?t . BIND(YEAR(?t) AS ?x) BIND("y" AS ?p) } UNION { ?f wdt:P57 ?x . BIND("d" AS ?p) } UNION { ?f wdt:P136 ?x . BIND("g" AS ?p) } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul,tr,fr,de,es,it" . } }`;
   const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
   try{const x=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:c.signal});if(!x.ok)throw Error(x.status);
     const by={};for(const b of (await x.json()).results.bindings){const o=by[b.s.value]??={r:[],y:[],d:[],g:[]};o[b.p.value]?.push(b.p.value==='d'||b.p.value==='g'?b.xLabel?.value||'':+b.x.value)}
     return by}finally{clearTimeout(t)}}
 async function lookup(){
-  if(looking||!list?.films)return;looking=true;
-  const mine=list,top=mine.src==='top',todo=Object.entries(mine.films).filter(([,f])=>!f.k),all=Object.keys(mine.films).length;let bad=false;
+  if(looking||list?.src!=='own')return;looking=true;
+  const mine=list,todo=Object.values(mine.films).filter(f=>f.k!==2),all=Object.keys(mine.films).length;let bad=false;
   for(let i=0;i<todo.length&&list===mine;i+=40){
     status(`Film bilgileri alınıyor (${all-todo.length+i}/${all})`);
     const part=todo.slice(i,i+40);
     try{
-      const by=await ask([...new Set(part.flatMap(([id,f])=>{const s=slug(f.t);return top?[id]:s?[s,s+'-'+f.y]:[]}))]);
-      for(const[id,f]of part){const s=slug(f.t),near=o=>o&&(!o.y.length||!f.y||o.y.some(y=>Math.abs(y-f.y)<2)),o=top?by[id]:[by[s+'-'+f.y],by[s]].find(near);
-        if(o){f.r=Math.round(o.r.filter(m=>m>=20&&m<=1000).sort((a,b)=>a-b)[0]||0);f.d=[...new Set(o.d.filter(x=>x&&!/^Q\d+$/.test(x)))].slice(0,3);if(!top)f.g=[...new Set(o.g.flatMap(x=>KIND.filter(k=>k[0].test(x.toLowerCase())).map(k=>k[1])))]}
-        f.k=1}
-      if(top)put(TOP,{at:meta.at,d:Object.fromEntries(Object.entries(mine.films).filter(([,f])=>f.k).map(([id,f])=>[id,[f.r,f.d]]))});else keepOwn()}catch{bad=true;break}
+      const by=await ask([...new Set(part.flatMap(f=>{const s=slug(f.t);return s?[s,s+'-'+f.y]:[]}))]);
+      for(const f of part){const s=slug(f.t),near=o=>o&&(!o.y.length||!f.y||o.y.some(y=>Math.abs(y-f.y)<2)),o=[by[s+'-'+f.y],by[s]].find(near);
+        if(o){const c=o.r.filter(m=>m>=20&&m<=1000).sort((a,b)=>a-b);f.r=Math.round(c[(c.length-1)>>1]||0);f.d=[...new Set(o.d.filter(x=>x&&!/^Q\d+$/.test(x)))].slice(0,3);f.g=[...new Set(o.g.flatMap(x=>KIND.filter(k=>k[0].test(x.toLowerCase())).map(k=>k[1])))]}
+        f.k=2}
+      keepOwn()}catch{bad=true;break}
     await pause(400)}
   looking=false;
   if(list!==mine)return lookup();
@@ -437,9 +437,8 @@ async function openTop(){
   try{
     if(list?.src==='top'&&list.films){setup(false);status()}
     else{
-      const j=await fetch('top500.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()),had=get(TOP)?.d||{},same=list?.src==='top';
-      for(const[id,f]of Object.entries(j.films)){if(had[id])Object.assign(f,{r:had[id][0]||f.r,d:had[id][1]?.length?had[id][1]:f.d,k:1});if(f.r&&f.d.length)f.k=1}
-      list={src:'top',at:j.at,films:j.films};if(!same){fresh();keep()}load(j);lookup()}}
+      const j=await fetch('top500.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()),same=list?.src==='top';
+      list={src:'top',at:j.at,films:j.films};if(!same){fresh();keep()}load(j)}}
   catch{setup(true);oops('Liste açılamadı. İnternet bağlantını kontrol edip tekrar dene.')}
   $('top').disabled=false}
 $('top').addEventListener('click',openTop);
