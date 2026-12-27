@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bu gece ne izlesem</title>
-<meta name="description" content="Letterboxd watchlist’inden rastgele film seçer.">
+<meta name="description" content="Kendi Letterboxd watchlist’ini yükle, bu gece ne izleyeceğini uygulama seçsin.">
 <link rel="stylesheet" href="fonts.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -63,7 +63,18 @@ svg text{font-family:var(--display);font-weight:700;fill:var(--ink)}
 .go:hover{transform:translateY(-2px)}.go:active{transform:translateY(2px)}.go:focus-visible{outline-color:var(--ink)}
 .go:disabled{background:var(--g);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);cursor:not-allowed;transform:none}
 .open{color:inherit;font-weight:600;font-size:17px;line-height:44px;text-underline-offset:4px;text-decoration-thickness:2px}
-.open[hidden]{display:block;visibility:hidden}.open:hover{text-decoration-thickness:4px}
+.open[hidden]{display:block;visibility:hidden}.alt{min-height:64px;padding:0 28px;border:2px solid var(--ink);background:none;color:var(--ink);font-size:17px;white-space:nowrap;font-weight:600;cursor:pointer}
+.alt:hover{background:var(--ink);color:var(--g)}
+.link{padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px;line-height:32px;cursor:pointer}
+.link:hover{text-decoration-thickness:2px}
+.how{margin-top:28px;padding-top:20px;border-top:3px solid var(--ink)}
+.how h2{font-size:26px;line-height:1.15}
+.how ol{margin:12px 0 0;padding-left:24px;max-width:52ch}.how li{margin-bottom:8px;padding-left:4px}.how li::marker{font-weight:600}
+.how a{color:inherit;font-weight:600;text-underline-offset:3px}
+.how p{margin:16px 0 0;max-width:56ch;font-size:15px}
+.err{margin:16px 0 0;font-weight:600}
+[hidden]{display:none!important}.open[hidden]{display:block!important}
+.open:hover{text-decoration-thickness:4px}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px;padding-top:20px;border-top:3px solid var(--ink)}
 fieldset{grid-column:1/-1;border:0;margin:0;padding:0}
 legend,.f span{display:block;padding:0;margin-bottom:8px;font-size:15px;font-weight:600}
@@ -88,14 +99,22 @@ select option{background:var(--wall);color:var(--wall-ink)}
 <section class="stage e0" id="stage" aria-label="Film seçici">
   <div class="art" id="art" aria-hidden="true"></div>
   <div class="panel">
-    <p class="source"><a href="https://letterboxd.com/umutismoothie/watchlist/">umutismoothie watchlist’i</a><span id="sync">Yükleniyor</span></p>
+    <p class="source"><span id="who"></span><span id="sync"></span><button class="link" id="change" type="button" hidden>Listeyi değiştir</button></p>
     <div class="film" id="film" aria-live="polite">
       <h1 id="title">Bu gece ne izlesem?</h1>
       <p class="by" id="by"></p>
-      <p id="time">Watchlist’inden rastgele bir film çek.</p>
+      <p id="time">Letterboxd watchlist’ini yükle, filmi uygulama seçsin.</p>
       <p id="genres"></p>
     </div>
-    <div>
+    <div id="setup">
+      <div class="acts"><button class="go" id="add" type="button">Watchlist’imi yükle</button><button class="alt" id="demo" type="button">umutismoothie listesini aç</button><button class="link" id="back" type="button" hidden>Vazgeç</button></div>
+      <input type="file" id="file" accept=".zip,.csv,application/zip,text/csv" hidden>
+      <p class="err" id="err" role="alert" hidden></p>
+      <div class="how"><h2>Dosyayı nereden alacaksın?</h2>
+        <ol><li>Tarayıcıda <a href="https://letterboxd.com/settings/">Letterboxd ayarlarını</a> aç ve kendi hesabınla gir.</li><li><b>Data</b> bölümünde <b>Export your data</b>’ya bas. Bir zip dosyası iner.</li><li>Zip’i açmadan buraya yükle.</li></ol>
+        <p>Bu uygulama Letterboxd şifreni istemez. Dosyan yalnızca bu cihazda okunur ve içinden sadece watchlist alınır. Süre, yönetmen ve tür bilgisi için film adları Wikidata’ya sorulur.</p></div>
+    </div>
+    <div id="controls" hidden>
       <div class="acts"><button class="go" id="go" type="button" disabled>Film seç</button><a class="open" id="open" hidden>Letterboxd’da aç</a></div>
       <form id="filters">
         <fieldset><legend>Süre</legend><div class="seg" id="len"></div></fieldset>
@@ -117,17 +136,19 @@ select option{background:var(--wall);color:var(--wall-ink)}
 .tile:hover .pic{transform:translateY(-6px)}.tile:active .pic{transform:none}
 .tile small{display:block;margin-top:8px;font-size:14px;color:var(--wall-soft)}
 .tile[aria-current=true] .pic{outline:4px solid var(--wall-ink);outline-offset:4px}
+.wall footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:48px}.wall footer p{margin:0}
 .none{padding:32px 0;font-size:18px}
 .plain{min-height:44px;padding:0 20px;border:2px solid currentColor;background:none;font-weight:600;cursor:pointer}
 .plain:hover{background:var(--wall-ink);color:var(--wall)}
 </style>
-<section class="wall">
+<section class="wall" id="wall" hidden>
   <header>
     <div><h2 id="wallhead">Bütün watchlist</h2><p>Afişler filmin kendi verisinden çiziliyor: biçimi türü, rengi dönemi, eğimi süresi belirliyor. Birine dokunursan yukarıda açılır.</p></div>
     <label class="f"><span>Sırala</span><select id="sort"><option value="new">Son eklenen önce</option><option value="old">İlk eklenen önce</option><option value="short">Kısadan uzuna</option><option value="year">Eskiden yeniye</option></select></label>
   </header>
   <ul class="tiles" id="tiles"></ul>
   <div class="none" id="none" hidden><p>Bu filtrelere uyan film yok.</p><button class="plain" id="clear" type="button">Filtreleri temizle</button></div>
+  <footer><p id="hint" hidden>Ana ekrana eklemek için Safari’de Paylaş’a, sonra Ana Ekrana Ekle’ye dokun.</p><button class="plain" id="share" type="button" hidden>Arkadaşına gönder</button></footer>
 </section>
 </main>
 <script>
@@ -206,7 +227,7 @@ function details(){
   const end=new Date(Date.now()+f.r*6e4).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
   $('time').textContent=f.r?`${dur(f.r)} sürüyor. Şimdi başlarsan ${end} gibi biter.`:'';
   $('genres').textContent=f.g.map(g=>GENRES[g]).filter(Boolean).join(', ');
-  $('open').hidden=false;$('open').href='https://letterboxd.com/film/'+f.id+'/';
+  $('open').hidden=false;$('open').href=f.u||'https://letterboxd.com/film/'+f.id+'/';
   document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-current',t.dataset.id===f.id));
 }
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -267,30 +288,112 @@ $('go').addEventListener('click',pick);
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile'),f=b&&films.find(x=>x.id===b.dataset.id);if(!f||busy)return;scrollTo({top:0,behavior:still.matches?'auto':'smooth'});show(f,false)});
 setInterval(details,30000);
 
-/* ---------- data: one shared document, kept in step with Letterboxd by a scheduled task ---------- */
-function synced(){
-  if(!meta.at)return`${films.length} film`;
-  const d=new Date(meta.at),old=Date.now()-d>2.5*864e5;
-  return`${films.length} film, ${old?'güncel olmayabilir, ':''}son eşitleme ${d.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`}
+/* ---------- whose list: your own export, kept on this device, or umutismoothie's, kept in step by a scheduled task ---------- */
+const LIST='film-secici-liste',OWNER='umutismoothie';
+let list=(()=>{try{return JSON.parse(localStorage.getItem(LIST))}catch{return null}})(),looking=false;
+const keep=()=>{try{localStorage.setItem(LIST,JSON.stringify(list));return true}catch{return false}};
+const when=d=>new Date(d).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+function status(t){
+  const own=list?.src==='own';$('who').textContent=own?'Senin watchlist’in':OWNER+' watchlist’i';
+  $('sync').textContent=t||(own?`${films.length} film, son yükleme ${when(list.at)}`:`${films.length} film, ${Date.now()-new Date(meta.at)>2.5*864e5?'güncel olmayabilir, ':''}son eşitleme ${when(meta.at)}`)}
+function read(doc){
+  return Object.entries(doc.films||{}).filter(([id,f])=>/^[a-z0-9-]+$/.test(id)&&f&&f.t).map(([id,f])=>({id,t:String(f.t),y:+f.y||0,r:+f.r||0,n:+f.n||0,u:/^https:\/\/(boxd\.it|letterboxd\.com)\//.test(f.u)?f.u:'',d:[].concat(f.d||[]).map(String),g:[].concat(f.g||[]).filter(g=>GENRES[g])}))}
 function load(doc){
-  meta=doc;
-  films=Object.entries(doc.films||{}).filter(([id,f])=>/^[a-z0-9-]+$/.test(id)&&f&&f.t).map(([id,f])=>({id,t:String(f.t),y:+f.y||0,r:+f.r||0,n:+f.n||0,d:[].concat(f.d||[]).map(String),g:[].concat(f.g||[]).filter(g=>GENRES[g])}));
-  $('sync').textContent=synced();
+  meta=doc;films=read(doc);setup(false);status();
   if(!now&&saved.now&&Date.now()-saved.at<432e5){const f=films.find(x=>x.id===saved.now);if(f){now=f;words(f);ground(f);tidy(sheet(poster(f),'l'));details()}}
   filters();controls();wall()}
-const fail=t=>{if(!films.length){$('sync').textContent='Bağlantı yok';$('time').textContent=t}};
-$('art').innerHTML=`<div class="sheet in build"><svg class="e0" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice">${[R(0,0,400,600,'a'),P('-40,640 440,330 440,640','b'),C(200,250,132,'g'),half(200,250,132,-33,'b'),C(200,250,44,'a'),G(-33,R(-200,430,800,30,'g')+R(-200,474,800,10,'c')),P('300,40 372,40 372,112','c')].map((s,i)=>`<g class="p" style="--i:${i};--x:${[0,420,0,-420][i%4]}px;--y:${[0,0,-620,0][i%4]}px">${s}</g>`).join('')}</svg></div>`;
-filters();
+function setup(on){
+  $('setup').hidden=!on;$('controls').hidden=on;$('wall').hidden=on;$('change').hidden=on;$('back').hidden=!list;$('err').hidden=true;
+  if(on){$('who').textContent='';$('sync').textContent=''}}
+function fresh(){now=null;seen=new Set();saved.now=null;st.len=st.genre=st.era='all';$('len-all').checked=true;$('stage').className='stage e0';words({t:'Bu gece ne izlesem?'});$('title').lang='tr';['by','genres'].forEach(i=>$(i).textContent='');$('time').textContent='Watchlist’inden rastgele bir film çek.';$('open').hidden=true;opening();save()}
+const oops=t=>{$('err').textContent=t;$('err').hidden=false};
+
+/* ---------- reading the Letterboxd export ---------- */
+async function unzip(buf,want){
+  const v=new DataView(buf),u8=new Uint8Array(buf),name=new TextDecoder();let e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('zip');
+  let p=v.getUint32(e+16,true),hit=null;
+  for(let i=v.getUint16(e+10,true);i--;){
+    const nl=v.getUint16(p+28,true),f=name.decode(u8.subarray(p+46,p+46+nl));
+    // The export also holds deleted/ and orphaned/ copies: the shortest path is the live one.
+    if(f.split('/').pop()===want&&(!hit||f.length<hit.f.length))hit={f,m:v.getUint16(p+10,true),z:v.getUint32(p+20,true),o:v.getUint32(p+42,true)};
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+  if(!hit)throw Error('missing');
+  const a=hit.o+30+v.getUint16(hit.o+26,true)+v.getUint16(hit.o+28,true),raw=u8.slice(a,a+hit.z);
+  return hit.m?new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():name.decode(raw)}
+function csv(t){
+  const rows=[];let row=[],c='',q=false;t=t.replace(/^\ufeff/,'');
+  for(let i=0;i<t.length;i++){const x=t[i];
+    if(q){if(x!=='"')c+=x;else if(t[i+1]==='"'){c+='"';i++}else q=false}
+    else if(x==='"')q=true;else if(x===','){row.push(c);c=''}
+    else if(x==='\n'){row.push(c.replace(/\r$/,''));rows.push(row);row=[];c=''}else c+=x}
+  if(c||row.length){row.push(c);rows.push(row)}
+  return rows}
+const slug=t=>t.toLowerCase().replace(/[ıøßæœ]/g,c=>({ı:'i',ø:'o',ß:'ss',æ:'ae',œ:'oe'})[c]).normalize('NFKD').replace(/[\u0300-\u036f'’.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+async function take(file){
+  if(!file)return;
+  if(file.size>5e7)return oops('Bu dosya çok büyük. Letterboxd’dan inen zip’i ya da içindeki watchlist.csv’yi seç.');
+  try{
+    const buf=await file.arrayBuffer(),zip=new Uint8Array(buf.slice(0,2)).join()==='80,75',rows=csv(zip?await unzip(buf,'watchlist.csv'):new TextDecoder().decode(buf));
+    const h=(rows.shift()||[]).map(x=>x.trim()),N=h.indexOf('Name'),Y=h.indexOf('Year'),U=h.indexOf('Letterboxd URI');
+    if(N<0||Y<0)throw Error('format');
+    const out={},body=rows.filter(x=>x[N]);
+    body.forEach((x,i)=>{const b=slug(x[N])||'film';let id=b;for(let k=2;out[id];k++)id=b+'-'+k;out[id]={t:x[N],y:+x[Y]||0,r:0,d:[],g:[],n:i+1,u:x[U]||''}});
+    if(!body.length)return oops('Bu dosyadaki watchlist boş. Letterboxd’da watchlist’ine film ekleyip yeniden dışa aktar.');
+    // Films already looked up keep their details when the list is loaded again.
+    if(list?.src==='own')for(const f of Object.values(out)){const o=Object.values(list.films).find(o=>o.k&&o.t===f.t&&o.y===f.y);if(o)Object.assign(f,{r:o.r,d:o.d,g:o.g,k:1})}
+    list={src:'own',at:Date.now(),films:out};fresh();load(list);
+    if(!keep())status(`${films.length} film. Bu cihaz listeyi saklayamadı, sayfa kapanınca yeniden yüklemen gerekir.`);
+    lookup();
+  }catch(e){oops(e.message==='missing'?'Bu zip’in içinde watchlist.csv yok. Letterboxd’dan inen dosyayı seç.':e.message==='format'?'Bu dosya bir watchlist değil. Letterboxd’dan inen zip’i ya da içindeki watchlist.csv’yi seç.':'Dosya okunamadı. Zip’i açıp içindeki watchlist.csv’yi yüklemeyi dene.')}}
+
+/* ---------- running time, director and genre from Wikidata (open data, no key) ---------- */
+const KIND=[[/science fiction/,'science-fiction'],[/animat|anime/,'animation'],[/documentary/,'documentary'],[/horror/,'horror'],[/western/,'western'],[/\bwar\b/,'war'],[/histor|period/,'history'],[/music/,'music'],[/myster|detective/,'mystery'],[/fantas|fairy tale/,'fantasy'],[/action|martial arts|superhero/,'action'],[/adventure|road movie/,'adventure'],[/crime|gangster|heist|noir/,'crime'],[/thriller/,'thriller'],[/roman(ce|tic)/,'romance'],[/family|children/,'family'],[/comed|satir|parody/,'comedy'],[/drama/,'drama']];
+async function ask(ids){
+  const q=`SELECT ?s ?p ?x ?xLabel WHERE { VALUES ?s { ${ids.map(x=>`"${x}"`).join(' ')} } ?f wdt:P6127 ?s . { ?f wdt:P2047 ?x . BIND("r" AS ?p) } UNION { ?f wdt:P577 ?t . BIND(YEAR(?t) AS ?x) BIND("y" AS ?p) } UNION { ?f wdt:P57 ?x . BIND("d" AS ?p) } UNION { ?f wdt:P136 ?x . BIND("g" AS ?p) } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul,tr,fr,de,es,it" . } }`;
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+  try{const x=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:c.signal});if(!x.ok)throw Error(x.status);
+    const by={};for(const b of (await x.json()).results.bindings){const o=by[b.s.value]??={r:[],y:[],d:[],g:[]};o[b.p.value]?.push(b.p.value==='d'||b.p.value==='g'?b.xLabel?.value||'':+b.x.value)}
+    return by}finally{clearTimeout(t)}}
+async function lookup(){
+  if(looking||list?.src!=='own')return;looking=true;
+  const mine=list,todo=Object.values(mine.films).filter(f=>!f.k),all=Object.keys(mine.films).length;let bad=false;
+  for(let i=0;i<todo.length&&list===mine;i+=40){
+    status(`${all} film, bilgileri alınıyor (${all-todo.length+i}/${all})`);
+    const part=todo.slice(i,i+40);
+    try{
+      const by=await ask([...new Set(part.flatMap(f=>{const s=slug(f.t);return s?[s,s+'-'+f.y]:[]}))]);
+      for(const f of part){const s=slug(f.t),near=o=>o&&(!o.y.length||!f.y||o.y.some(y=>Math.abs(y-f.y)<2)),o=[by[s+'-'+f.y],by[s]].find(near);
+        if(o){f.r=Math.round(o.r.filter(m=>m>=20&&m<=1000).sort((a,b)=>a-b)[0]||0);f.d=[...new Set(o.d.filter(x=>x&&!/^Q\d+$/.test(x)))].slice(0,3);f.g=[...new Set(o.g.flatMap(x=>KIND.filter(k=>k[0].test(x.toLowerCase())).map(k=>k[1])))]}
+        f.k=1}
+      if(list===mine)keep()}catch{bad=true;break}
+    await pause(400)}
+  looking=false;
+  if(list!==mine)return lookup();
+  while(busy)await pause(100);
+  films=read(mine);if(now){now=films.find(f=>f.id===now.id)||null;if(now){ground(now);tidy(sheet(poster(now),'l'));details()}}
+  filters();controls();wall();status(bad?`${films.length} film. Bazı bilgiler alınamadı, uygulamayı yeniden açınca tekrar denenir`:'')}
+async function openOwner(){
+  $('demo').disabled=true;
+  try{const j=await fetch('watchlist.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject());if(list?.src!=='owner'){list={src:'owner'};fresh();keep()}load(j)}
+  catch{setup(true);oops('Liste açılamadı. İnternet bağlantını kontrol edip tekrar dene.')}
+  $('demo').disabled=false}
+
+$('add').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];$('err').hidden=true;await take(f);e.target.value=''});
+$('demo').addEventListener('click',openOwner);
+$('change').addEventListener('click',()=>{if(!busy){setup(true);$('add').focus()}});
+$('back').addEventListener('click',()=>{setup(false);status()});
+const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+$('hint').hidden=app||!/iPhone|iPad/.test(navigator.userAgent);
+if(navigator.share){$('share').hidden=false;$('share').addEventListener('click',()=>navigator.share({title:'Bu gece ne izlesem',text:'Letterboxd watchlist’inden rastgele film seçiyor.',url:location.origin+location.pathname}).catch(()=>{}))}
+function opening(){$('art').innerHTML=`<div class="sheet in build"><svg class="e0" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice">${[R(0,0,400,600,'a'),P('-40,640 440,330 440,640','b'),C(200,250,132,'g'),half(200,250,132,-33,'b'),C(200,250,44,'a'),G(-33,R(-200,430,800,30,'g')+R(-200,474,800,10,'c')),P('300,40 372,40 372,112','c')].map((s,i)=>`<g class="p" style="--i:${i};--x:${[0,420,0,-420][i%4]}px;--y:${[0,0,-620,0][i%4]}px">${s}</g>`).join('')}</svg></div>`}
+opening();filters();if(list)$('setup').hidden=true;
 (async()=>{
   // Titles are measured, so the face has to be there first; after 3 s go on with the fallback.
   await Promise.race([Promise.all([document.fonts.load('700 100px Antonio','Aa'),document.fonts.load('700 100px Antonio','ğşūō')]),pause(3000)]).catch(()=>{});
-  const timer=setTimeout(()=>fail('Watchlist yüklenemedi. Sayfayı yenileyip tekrar dene.'),10000);
-  try{
-    if(!window.claude){const j=await fetch('watchlist.json',{cache:'no-cache'}).then(x=>x.json());clearTimeout(timer);return load(j)}
-    const db=await window.claude.use('db');
-    if(!db){clearTimeout(timer);return fail('Watchlist’i görmek için Claude hesabınla giriş yapmış olman gerekiyor.')}
-    db.doc('watchlist/current').onSnapshot(s=>{clearTimeout(timer);s.exists?load(s.data()):fail('Watchlist henüz eşitlenmedi.')},()=>{clearTimeout(timer);fail('Watchlist yüklenemedi. Sayfayı yenileyip tekrar dene.')})
-  }catch{clearTimeout(timer);fail('Watchlist yüklenemedi. Sayfayı yenileyip tekrar dene.')}
+  if(list?.src==='own'&&list.films){load(list);lookup()}else if(list?.src==='owner')openOwner();else{list=null;setup(true)}
 })();
 }
 </script>
